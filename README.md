@@ -4,6 +4,7 @@ Plateforme web sécurisée de gestion des incidents de cybersécurité — proje
 
 > Le guide d'installation et de lancement sera complété en phase 4.
 
-- Vision : `docs/VISION.md`
-- Décisions : `docs/DECISIONS.md`
-- Avancement : `docs/PROGRESS.md`
+- Compréhension du sujet : `docs/COMPREHENSION.md`
+- Vision du produit : `docs/VISION.md`
+- Choix technologiques justifiés : `docs/adr/`
+- Contrôle d'accès RBAC + ABAC : `securite/CONTROLE-ACCES.md`
