@@ -1,0 +1,43 @@
+# Secrets — ne jamais commiter
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java / Spring Boot
+target/
+build/
+.gradle/
+*.class
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+
+# Journaux et fichiers temporaires
+*.log
+tmp/
+
+# IDE et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Fichiers de travail avec Claude : restent UNIQUEMENT en local (jamais sur GitHub)
+.claude/
+CLAUDE.md
+docs/missions/
+docs/rapports/
+docs/TASKS.md
+docs/PROGRESS.md
+docs/DECISIONS.md
+docs/EXIGENCES-JURY.md
+design/briefs/
+design/handoff/
