@@ -1,6 +1,6 @@
 # CAHIER DES CHARGES — VigieSOC
 
-> Phase 1. Version 1 — 15 novembre 2026. À relire par le binôme, puis à valider.
+> Phase 1. Version 1.1 — 29 novembre 2026 (correction des règles RG-04 et RG-05). À relire par le binôme, puis à valider.
 > Projet M18 « Projet de Développement de Systèmes Sécurisés », Master 2I2S, Université Mohammed V de Rabat.
 
 ## 1. Contexte et problématique
@@ -75,8 +75,8 @@ Priorité : **M** = indispensable (MVP), **S** = souhaitable (lot 2), **E** = ex
 | RG-01 | Cycle de vie : Nouveau → Qualifié → Assigné → En cours → Résolu → Clôturé ; Qualifié → Rejeté. Aucune autre transition. |
 | RG-02 | Un incident « Assigné » ou « En cours » a toujours exactement un analyste responsable. |
 | RG-03 | Un incident « Clôturé » ou « Rejeté » n'est plus modifiable. |
-| RG-04 | Un utilisateur n'accède à un incident que si son habilitation ≥ la classification de l'incident. |
-| RG-05 | Un Déclarant n'accède qu'aux incidents qu'il a déclarés. |
+| RG-04 | Un utilisateur n'accède à un incident que si son habilitation ≥ la classification de l'incident (seule exception : RG-05). |
+| RG-05 | Un Déclarant n'accède qu'aux incidents qu'il a déclarés. Pour ses propres incidents, il peut toujours consulter le statut et les informations qu'il a lui-même fournies, quelle que soit la classification ; les éléments ajoutés par le SOC (qualification, indicateurs, analyse, commentaires des analystes) restent soumis à RG-04. |
 | RG-06 | Un Analyste ne modifie que les incidents qui lui sont assignés. |
 | RG-07 | Un Responsable ne clôture pas un incident qu'il a lui-même déclaré. |
 | RG-08 | Un Administrateur ne modifie ni son propre rôle ni sa propre habilitation. |

@@ -56,8 +56,8 @@ Principes appliqués :
 ### 3.2 Les règles
 | # | Règle | Effet |
 |---|---|---|
-| **A1** | **No Read Up** : habilitation(utilisateur) ≥ classification(incident) | Aucune action, même la lecture, sur un incident trop classifié |
-| **A2** | **Propriété** : un Déclarant n'accède qu'aux incidents **qu'il a déclarés** | Bloque l'IDOR entre employés |
+| **A1** | **No Read Up** : habilitation(utilisateur) ≥ classification(incident) | Aucune action, même la lecture, sur un incident trop classifié (seule exception : A2) |
+| **A2** | **Propriété** : un Déclarant n'accède qu'aux incidents **qu'il a déclarés** ; pour ceux-ci, il voit toujours le statut et ce qu'il a lui-même fourni, quelle que soit la classification ; les éléments ajoutés par le SOC restent soumis à A1 | Bloque l'IDOR entre employés, sans empêcher le déclarant de suivre son propre incident |
 | **A3** | **Affectation** : un Analyste ne **modifie** (passer en cours, résoudre, escalader) que les incidents **qui lui sont assignés** | Il peut lire les autres incidents dans la limite de A1 |
 | **A4** | **Statut** : chaque action n'est possible que dans le bon état (ex. résoudre seulement si « En cours ») ; un incident « Clôturé » ou « Rejeté » n'est plus modifiable | Correspond aux **gardes** Event-B |
 | **A5** | **Séparation des tâches** : un Responsable ne clôture pas un incident qu'il a lui-même déclaré ; un Administrateur ne modifie pas son propre rôle ni sa propre habilitation | Évite l'auto-validation et l'élévation de privilèges |
