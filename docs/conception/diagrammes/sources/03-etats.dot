@@ -1,0 +1,36 @@
+digraph Etats {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.9, ranksep=0.75, pad=0.3, newrank=true,
+         label=<<B>VigieSOC — Cycle de vie d'un incident (diagramme d'états-transitions)</B>>];
+  node  [fontname="Helvetica", fontsize=13, shape=box, style="rounded", penwidth=1.3, height=0.55, width=1.3];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=vee, arrowsize=0.8, color="#222222"];
+
+  init [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+  final [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+  Nouveau; Qualifie [label="Qualifié"]; Assigne [label="Assigné"]; EnCours [label="En cours"];
+  Resolu [label="Résolu"]; Cloture [label="Clôturé"]; Rejete [label="Rejeté"];
+
+  init -> Nouveau [label="déclarer /\nclassification := Confidentiel"];
+  Nouveau -> Qualifie [label="qualifier\n[Analyste ou Responsable] /\nfixer gravité, classification, MITRE"];
+  Qualifie -> Assigne [label="assigner(analyste)\n[Responsable]"];
+  Qualifie -> Rejete [label="rejeter(motif)\n[Responsable]"];
+  Assigne -> Assigne [label="réassigner(analyste)\n[Responsable]", headport=n, tailport=n];
+  Assigne -> EnCours [label="démarrer\n[analyste assigné]"];
+  EnCours -> EnCours [label="réassigner(analyste)\n[Responsable]", headport=n, tailport=n];
+  EnCours -> EnCours [label="escalader /\nnotifier le Responsable", headport=s, tailport=s];
+  EnCours -> Resolu [label="résoudre(compte rendu)\n[analyste assigné]"];
+  Resolu -> Cloture [label="clôturer\n[Responsable ∧\nResponsable ≠ déclarant]"];
+  Cloture -> final;
+  Rejete -> final;
+
+  { rank=same; Qualifie; }
+  { rank=same; Cloture; Rejete_anchor [style=invis, shape=point]; }
+
+  n1 [shape=note, style=solid, fontsize=10, label="Invariant RG-02 : un incident Assigné ou\nEn cours a toujours exactement\nun analyste responsable."];
+  n2 [shape=note, style=solid, fontsize=10, label="RG-03 : Clôturé et Rejeté sont finaux,\nplus aucune modification possible."];
+  n1 -> EnCours [style=dashed, arrowhead=none, constraint=false];
+  n1 -> Assigne [style=dashed, arrowhead=none, constraint=false];
+  n2 -> Rejete  [style=dashed, arrowhead=none, constraint=false];
+  n2 -> Cloture [style=dashed, arrowhead=none, constraint=false];
+  { rank=same; Assigne; n1; }
+  { rank=same; Resolu; n2; }
+}

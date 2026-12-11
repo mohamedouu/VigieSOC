@@ -1,0 +1,53 @@
+digraph Activite {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=20, labelloc=t, newrank=true, nodesep=0.35, ranksep=0.42, pad=0.3,
+         label=<<B>VigieSOC — Diagramme d'activité : traitement d'un incident</B>>];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded", width=2.4, penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=vee, arrowsize=0.8, color="#222222"];
+
+  subgraph cluster_dec { label=<<B>Déclarant</B>>; fontsize=13; style=solid; color="#555555";
+    debut [shape=circle, style=filled, fillcolor=black, label="", width=0.25, fixedsize=true];
+    declarer [label="Déclarer l'incident\n(titre, description, catégorie)"];
+  }
+  subgraph cluster_sys { label=<<B>Système VigieSOC</B>>; fontsize=13; style=solid; color="#555555";
+    enregistrer [label="Enregistrer l'incident\n(statut Nouveau,\nclassification Confidentiel par défaut)"];
+    journaliser [label="Journaliser l'action\n(journal d'audit chaîné)"];
+    notif1 [label="Notifier le déclarant"];
+    fin1 [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.18, fixedsize=true];
+    notif2 [label="Notifier le déclarant"];
+    fin2 [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.18, fixedsize=true];
+  }
+  subgraph cluster_resp { label=<<B>Responsable SOC</B>>; fontsize=13; style=solid; color="#555555";
+    qualifier [label="Qualifier l'incident\n(gravité, classification,\ntechnique MITRE ATT&CK)"];
+    d_fp [shape=diamond, style=solid, label="Faux\npositif ?", width=1.1, height=0.8];
+    rejeter [label="Rejeter avec un motif"];
+    assigner [label="Assigner à un analyste"];
+    orienter [label="Analyser et orienter"];
+    verifier [label="Vérifier le compte rendu"];
+    cloturer [label="Clôturer l'incident"];
+  }
+  subgraph cluster_ana { label=<<B>Analyste SOC</B>>; fontsize=13; style=solid; color="#555555";
+    encours [label="Passer l'incident en cours"];
+    investiguer [label="Investiguer\n(indicateurs, journaux,\ncommentaires)"];
+    d_esc [shape=diamond, style=solid, label="Besoin\nd'escalade ?", width=1.2, height=0.85];
+    escalader [label="Escalader"];
+    resoudre [label="Résoudre\n(rédiger le compte rendu)"];
+  }
+
+  note [shape=note, style=solid, fontsize=10, width=2.6,
+        label="Chaque action est vérifiée par le\ncontrôle d'accès RBAC + ABAC et\ntracée dans le journal d'audit."];
+  note -> enregistrer [style=dashed, arrowhead=none];
+
+  debut -> declarer -> enregistrer -> journaliser -> qualifier -> d_fp;
+  d_fp -> rejeter [xlabel="[oui]"];
+  rejeter -> notif1 -> fin1;
+  d_fp -> assigner [xlabel="[non]"];
+  assigner -> encours -> investiguer -> d_esc;
+  d_esc -> escalader [xlabel="[oui]"];
+  escalader -> orienter;
+  orienter -> investiguer [constraint=false];
+  d_esc -> resoudre [xlabel="[non]"];
+  resoudre -> verifier -> cloturer -> notif2 -> fin2;
+
+  { rank=same; debut; }
+  { rank=same; d_fp; }
+}

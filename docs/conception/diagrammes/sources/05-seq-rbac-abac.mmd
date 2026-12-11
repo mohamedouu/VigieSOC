@@ -1,0 +1,46 @@
+---
+title: "VigieSOC — Séquence : résolution d'un incident avec contrôle d'accès RBAC + ABAC"
+---
+sequenceDiagram
+  autonumber
+  actor AN as Analyste SOC
+  participant N as Navigateur (Next.js)
+  participant C as IncidentController
+  participant S as Spring Security (@PreAuthorize)
+  participant P as IncidentAccessPolicy (PDP)
+  participant SV as IncidentService
+  participant DB as Base de données
+  participant J as Journal d'audit
+
+  AN->>N: clique « Marquer comme résolu » + compte rendu
+  N->>C: POST /api/incidents/{id}/resolution (cookie de session + jeton CSRF)
+  activate C
+  C->>S: vérifier l'autorisation
+  activate S
+  S->>S: RBAC : hasAuthority('INCIDENT_RESOLVE')
+  S->>P: ABAC : canResolve(utilisateur, id)
+  activate P
+  P->>DB: charger l'incident
+  DB-->>P: incident (classification, statut, analysteAssigne)
+  P->>P: A1 : habilitation ≥ classification
+  P->>P: A3 : analysteAssigne = utilisateur
+  P->>P: A4 : statut = EN_COURS
+  note right of P: Règles ABAC issues des<br/>invariants Event-B (raffinement M2)
+  P-->>S: décision
+  deactivate P
+  alt accès refusé (RBAC ou ABAC)
+    S->>J: ACCES_REFUSE (utilisateur, ressource, règle)
+    S-->>N: 403 Accès refusé
+  else accès autorisé
+    S->>SV: resoudre(id, compteRendu)
+    activate SV
+    SV->>DB: statut := RESOLU, dateResolution
+    SV->>DB: ajouter EvenementChronologie
+    SV->>J: INCIDENT_RESOLU (hash chaîné SHA-256)
+    SV-->>C: incident mis à jour
+    deactivate SV
+    C-->>N: 200 OK
+    N-->>AN: statut affiché : Résolu
+  end
+  deactivate S
+  deactivate C

@@ -1,0 +1,48 @@
+---
+title: "VigieSOC — Séquence : connexion avec authentification multifacteur (MFA)"
+---
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant N as Navigateur (Next.js)
+  participant W as WAF (ModSecurity)
+  participant A as API (Spring Security)
+  participant DB as Base de données
+  participant J as Journal d'audit
+
+  U->>N: saisit identifiant + mot de passe
+  N->>W: POST /api/auth/login (HTTPS)
+  W->>A: requête filtrée
+  activate A
+  A->>A: vérifier la limitation de débit
+  A->>DB: charger l'utilisateur
+  DB-->>A: utilisateur (hash Argon2id, compteur, verrou)
+  A->>A: vérifier le mot de passe (Argon2id)
+  alt mot de passe invalide
+    A->>DB: incrémenter tentativesEchouees
+    opt tentatives ≥ 5
+      A->>DB: verrouiller le compte 15 min
+    end
+    A->>J: LOGIN_ECHEC
+    A-->>N: 401 Identifiants invalides (message générique)
+  else mot de passe valide
+    A-->>N: 200 MFA requise (session partielle)
+  end
+  deactivate A
+  N-->>U: demande le code à 6 chiffres
+  U->>N: saisit le code TOTP
+  N->>W: POST /api/auth/mfa
+  W->>A: requête filtrée
+  activate A
+  A->>A: vérifier le code TOTP
+  alt code valide
+    A->>A: régénérer l'identifiant de session
+    A->>DB: réinitialiser tentativesEchouees
+    A->>J: LOGIN_SUCCES
+    A-->>N: 200 + cookie de session (HttpOnly, Secure, SameSite=Strict)
+    N-->>U: tableau de bord
+  else code invalide
+    A->>J: MFA_ECHEC
+    A-->>N: 401 Code invalide
+  end
+  deactivate A
