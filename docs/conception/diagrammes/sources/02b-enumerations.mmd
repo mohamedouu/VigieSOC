@@ -1,0 +1,88 @@
+---
+title: "VigieSOC — Énumérations du modèle de domaine"
+---
+classDiagram
+  direction TB
+  class StatutIncident {
+    <<enumeration>>
+    NOUVEAU
+    QUALIFIE
+    ASSIGNE
+    EN_COURS
+    RESOLU
+    CLOTURE
+    REJETE
+  }
+  class Gravite {
+    <<enumeration>>
+    CRITIQUE
+    ELEVEE
+    MOYENNE
+    FAIBLE
+    INFO
+  }
+  class NiveauClassification {
+    <<enumeration>>
+    PUBLIC
+    INTERNE
+    CONFIDENTIEL
+    SECRET
+  }
+  class CategorieEnisa {
+    <<enumeration>>
+    ABUSIVE_CONTENT
+    MALICIOUS_CODE
+    INFORMATION_GATHERING
+    INTRUSION_ATTEMPTS
+    INTRUSIONS
+    AVAILABILITY
+    INFORMATION_CONTENT_SECURITY
+    FRAUD
+    VULNERABLE
+    OTHER
+    TEST
+  }
+  class ImpactFonctionnel {
+    <<enumeration>>
+    AUCUN
+    FAIBLE
+    IMPORTANT
+    CRITIQUE
+  }
+  class ImpactInformation {
+    <<enumeration>>
+    AUCUNE
+    SUSPECTE
+    DONNEES_PERSONNELLES
+    DONNEES_INTERNES_SENSIBLES
+    IDENTIFIANTS_ADMIN
+    DESTRUCTION
+  }
+  class Recuperabilite {
+    <<enumeration>>
+    REGULIERE
+    AVEC_RENFORT
+    ETENDUE
+    IMPOSSIBLE
+  }
+  class StatutProposition {
+    <<enumeration>>
+    PROPOSEE
+    VALIDEE
+    CORRIGEE
+  }
+  class StatutDemande {
+    <<enumeration>>
+    EN_ATTENTE
+    ACCEPTEE
+    REFUSEE
+  }
+  class ChampModifiable {
+    <<enumeration>>
+    TITRE
+    DESCRIPTION
+    NATURE
+    ELEMENTS_TECHNIQUES
+    IMPACT_FONCTIONNEL
+    IMPACT_INFORMATION
+  }
