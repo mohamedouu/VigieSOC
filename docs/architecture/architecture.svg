@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="DejaVu Sans, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#27272a"/>
+    </marker>
+    <style>
+      .zt{font-size:19px;font-weight:bold}
+      .ct{font-size:17px;font-weight:bold;fill:#18181b}
+      .cs{font-size:13px;fill:#52525b}
+      .b{font-size:13.5px;fill:#27272a}
+      .lbl{font-size:13px;fill:#18181b;font-weight:bold}
+      .card{fill:#ffffff;stroke:#52525b;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#ffffff"/>
+  <text x="800" y="44" text-anchor="middle" font-size="26" font-weight="bold" fill="#14213d">VigieSOC — Architecture technique (Docker Compose)</text>
+
+  <!-- ZONE CLIENT -->
+  <rect x="30" y="80" width="215" height="540" rx="14" fill="#f4f4f5" stroke="#71717a" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="137" y="112" text-anchor="middle" class="zt" fill="#3f3f46">Client</text>
+  <rect class="card" x="48" y="255" width="180" height="160" rx="10"/>
+  <text x="138" y="290" text-anchor="middle" class="ct">Utilisateurs</text>
+  <text x="138" y="312" text-anchor="middle" class="cs">navigateur web</text>
+  <text x="138" y="348" text-anchor="middle" class="b">Déclarant, Analyste,</text>
+  <text x="138" y="368" text-anchor="middle" class="b">Responsable SOC,</text>
+  <text x="138" y="388" text-anchor="middle" class="b">Admin, Auditeur</text>
+
+  <!-- ZONE FRONTALE -->
+  <rect x="280" y="80" width="335" height="540" rx="14" fill="#eef3fd" stroke="#1f5fd6" stroke-width="2.5"/>
+  <text x="447" y="112" text-anchor="middle" class="zt" fill="#1f5fd6">① Zone frontale (DMZ)</text>
+  <text x="447" y="134" text-anchor="middle" class="cs">seul point d'entrée exposé</text>
+  <rect class="card" x="298" y="215" width="300" height="240" rx="10"/>
+  <text x="448" y="250" text-anchor="middle" class="ct">Nginx + ModSecurity</text>
+  <text x="448" y="272" text-anchor="middle" class="cs">reverse proxy + pare-feu applicatif (WAF)</text>
+  <line x1="318" y1="290" x2="578" y2="290" stroke="#e4e4e7" stroke-width="1.5"/>
+  <text x="320" y="318" class="b">• Chiffrement TLS 1.3 (HTTPS)</text>
+  <text x="320" y="346" class="b">• Règles OWASP CRS (bloque</text>
+  <text x="332" y="366" class="b">injections SQL, XSS…)</text>
+  <text x="320" y="394" class="b">• Limitation de débit</text>
+  <text x="320" y="422" class="b">• En-têtes de sécurité HTTP</text>
+
+  <!-- ZONE APPLICATIVE -->
+  <rect x="650" y="80" width="475" height="540" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="2.5"/>
+  <text x="887" y="112" text-anchor="middle" class="zt" fill="#b45309">② Zone applicative</text>
+  <text x="887" y="134" text-anchor="middle" class="cs">non accessible directement depuis Internet</text>
+  <rect class="card" x="670" y="155" width="435" height="125" rx="10"/>
+  <text x="887" y="188" text-anchor="middle" class="ct">Frontend — Next.js (TypeScript)</text>
+  <text x="887" y="208" text-anchor="middle" class="cs">interface web</text>
+  <text x="692" y="238" class="b">• Content Security Policy, encodage des sorties</text>
+  <text x="692" y="262" class="b">• Aucune règle de sécurité côté navigateur seul</text>
+  <rect class="card" x="670" y="320" width="435" height="275" rx="10" stroke="#b45309" stroke-width="2"/>
+  <text x="887" y="355" text-anchor="middle" class="ct">Backend API — Spring Boot</text>
+  <text x="887" y="375" text-anchor="middle" class="cs">contrôleurs → services → accès aux données</text>
+  <line x1="690" y1="392" x2="1085" y2="392" stroke="#e4e4e7" stroke-width="1.5"/>
+  <text x="692" y="420" class="b">• Spring Security : connexion + MFA (TOTP)</text>
+  <text x="692" y="448" class="b">• Contrôle d'accès RBAC + ABAC</text>
+  <text x="704" y="468" class="b">(point de décision IncidentAccessPolicy)</text>
+  <text x="692" y="496" class="b">• Validation des entrées, protection CSRF</text>
+  <text x="692" y="524" class="b">• Hachage des mots de passe Argon2id</text>
+  <text x="692" y="552" class="b">• Journalisation de chaque action et refus</text>
+  <text x="692" y="580" class="b">• Conteneur non-root</text>
+
+  <!-- ZONE DONNEES -->
+  <rect x="1160" y="80" width="410" height="540" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="1365" y="112" text-anchor="middle" class="zt" fill="#15803d">③ Zone données (isolée)</text>
+  <text x="1365" y="134" text-anchor="middle" class="cs">joignable uniquement par le backend</text>
+  <rect class="card" x="1180" y="160" width="370" height="200" rx="10"/>
+  <ellipse cx="1365" cy="185" rx="34" ry="9" fill="none" stroke="#15803d" stroke-width="2"/>
+  <path d="M1331,185 v22 a34,9 0 0 0 68,0 v-22" fill="none" stroke="#15803d" stroke-width="2"/>
+  <text x="1365" y="245" text-anchor="middle" class="ct">PostgreSQL</text>
+  <text x="1365" y="265" text-anchor="middle" class="cs">incidents, comptes, commentaires</text>
+  <text x="1200" y="298" class="b">• Compte à moindre privilège</text>
+  <text x="1200" y="324" class="b">• Champs sensibles chiffrés (AES-256-GCM)</text>
+  <text x="1200" y="350" class="b">• Requêtes paramétrées uniquement</text>
+  <rect class="card" x="1180" y="400" width="370" height="195" rx="10"/>
+  <ellipse cx="1365" cy="425" rx="34" ry="9" fill="none" stroke="#15803d" stroke-width="2"/>
+  <path d="M1331,425 v22 a34,9 0 0 0 68,0 v-22" fill="none" stroke="#15803d" stroke-width="2"/>
+  <text x="1365" y="485" text-anchor="middle" class="ct">Journal d'audit</text>
+  <text x="1365" y="505" text-anchor="middle" class="cs">trace de chaque action</text>
+  <text x="1200" y="538" class="b">• Ajout seul (aucune modification)</text>
+  <text x="1200" y="564" class="b">• Chaînage SHA-256 : toute altération</text>
+  <text x="1212" y="584" class="b">est détectée</text>
+
+  <!-- ZONE DEVSECOPS -->
+  <rect x="30" y="670" width="1095" height="295" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+  <text x="577" y="702" text-anchor="middle" class="zt" fill="#334155">④ Chaîne DevSecOps — GitHub Actions (phase finale, si le temps le permet)</text>
+  <g>
+    <rect class="card" x="55" y="740" width="180" height="100" rx="10"/>
+    <text x="145" y="780" text-anchor="middle" class="ct">Gitleaks</text>
+    <text x="145" y="805" text-anchor="middle" class="cs">secrets dans le code</text>
+    <rect class="card" x="270" y="740" width="180" height="100" rx="10"/>
+    <text x="360" y="780" text-anchor="middle" class="ct">Semgrep</text>
+    <text x="360" y="805" text-anchor="middle" class="cs">analyse du code (SAST)</text>
+    <rect class="card" x="485" y="740" width="200" height="100" rx="10"/>
+    <text x="585" y="780" text-anchor="middle" class="ct">Dependency-Check</text>
+    <text x="585" y="805" text-anchor="middle" class="cs">dépendances (SCA)</text>
+    <rect class="card" x="720" y="740" width="170" height="100" rx="10"/>
+    <text x="805" y="780" text-anchor="middle" class="ct">Trivy</text>
+    <text x="805" y="805" text-anchor="middle" class="cs">images Docker</text>
+    <rect class="card" x="925" y="740" width="180" height="100" rx="10"/>
+    <text x="1015" y="780" text-anchor="middle" class="ct">ZAP</text>
+    <text x="1015" y="805" text-anchor="middle" class="cs">appli en marche (DAST)</text>
+    <line x1="235" y1="790" x2="268" y2="790" stroke="#27272a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="450" y1="790" x2="483" y2="790" stroke="#27272a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="685" y1="790" x2="718" y2="790" stroke="#27272a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="890" y1="790" x2="923" y2="790" stroke="#27272a" stroke-width="2" marker-end="url(#ar)"/>
+  </g>
+  <rect x="55" y="870" width="1050" height="68" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="580" y="899" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c">Barrière bloquante : une vulnérabilité critique arrête le pipeline,</text>
+  <text x="580" y="922" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c">le code n'est pas déployé</text>
+
+  <!-- ZONE SUPERVISION -->
+  <rect x="1160" y="670" width="410" height="295" rx="14" fill="#ecfeff" stroke="#0e7490" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <text x="1365" y="702" text-anchor="middle" class="zt" fill="#0e7490">⑤ Supervision (phase finale)</text>
+  <rect class="card" x="1180" y="725" width="370" height="215" rx="10"/>
+  <text x="1365" y="760" text-anchor="middle" class="ct">Wazuh (SIEM)</text>
+  <text x="1365" y="780" text-anchor="middle" class="cs">détection des attaques</text>
+  <text x="1200" y="815" class="b">• Collecte les journaux de VigieSOC</text>
+  <text x="1200" y="843" class="b">• Détecte les attaques (règles,</text>
+  <text x="1212" y="863" class="b">MITRE ATT&amp;CK)</text>
+  <text x="1200" y="891" class="b">• Crée un incident automatiquement</text>
+  <text x="1212" y="911" class="b">(webhook signé HMAC)</text>
+
+  <!-- FLUX -->
+  <line x1="228" y1="335" x2="296" y2="335" stroke="#27272a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="226" y="304" width="74" height="22" rx="4" fill="#ffffff"/>
+  <text x="263" y="320" text-anchor="middle" class="lbl">HTTPS</text>
+
+  <path d="M598,270 C630,270 640,215 668,215" fill="none" stroke="#27272a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="606" y="217" width="48" height="20" rx="4" fill="#ffffff"/><text x="630" y="232" text-anchor="middle" class="lbl">pages</text>
+  <path d="M598,410 C630,410 640,450 668,450" fill="none" stroke="#27272a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="612" y="440" width="36" height="20" rx="4" fill="#ffffff"/><text x="630" y="455" text-anchor="middle" class="lbl">/api</text>
+
+  <line x1="887" y1="280" x2="887" y2="317" stroke="#27272a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+  <text x="897" y="304" class="cs">appels API</text>
+
+  <path d="M1105,400 C1140,400 1145,260 1177,260" fill="none" stroke="#27272a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="1119" y="285" width="46" height="20" rx="4" fill="#ffffff"/><text x="1142" y="300" text-anchor="middle" class="lbl">JDBC</text>
+  <line x1="1105" y1="500" x2="1177" y2="500" stroke="#27272a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="1116" y="475" width="52" height="20" rx="4" fill="#ffffff"/><text x="1142" y="490" text-anchor="middle" class="lbl">ajout</text>
+
+  <path d="M1060,596 C1080,660 1150,700 1180,760" fill="none" stroke="#0e7490" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <rect x="1028" y="636" width="136" height="22" rx="4" fill="#ffffff"/>
+  <text x="1095" y="652" text-anchor="middle" class="lbl" fill="#0e7490">journaux / alertes</text>
+
+  <line x1="760" y1="668" x2="760" y2="598" stroke="#475569" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="772" y="624" width="250" height="22" rx="4" fill="#ffffff"/>
+  <text x="776" y="640" class="lbl" fill="#334155">déploiement des images validées</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4NTMyMzU2OS1jNWZmLTQyYjgtYTQ3Yi1kMGI5ZGJiNWI1YzUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAYXadWeUpSdsCIUliZYp28AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5ODUzZGZlNy0zZWMyLTQxMjktYTE2NS05Mzk1YjQ3MTc4YzRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNovjFVGryrcR4ZFyWi8zxvcAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggfHw1+tMbS+CzuzOP4sLN7RqkKibUjX6+cD2tGv552OCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBUsy93DX811Y6zbx4LKjbYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYILp7VlMciiMe8PHZdVnBkyG41AoPXjHyHG32NMAfOXLnZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSwXZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjg1MzIzNTY5LWM1ZmYtNDJiOC1hNDdiLWQwYjlkYmI1YjVjNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjg3YTAyMTM4LWIwYTAtNGJjNy1hNmY5LTJlM2Q3ZDRjYjQ2MXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB8fDX60xtL4LO7M4/iws3tGqQqJtSNfr5wPa0a/nnY4KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggcuG7OcijR71V1wnLZsvROUznT+YNQVczyghDuxkvAoqiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgghE0GDAlPWR92P2+6WZxufi6P/1umXYyMD0TECp//kct0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKOEkNOk2V7i41TUI7tt5W8ViqgBidRVnCAQSNk15hJ6KtULaMFiJJXw/dCNV7WZ2zJPnHGbsV1qrtnqvAhvUpc=</c2pa:manifest></metadata></svg>

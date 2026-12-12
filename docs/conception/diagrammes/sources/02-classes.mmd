@@ -1,0 +1,110 @@
+---
+title: "VigieSOC — Diagramme de classes (modèle de domaine, v1.2) — classes"
+---
+classDiagram
+  direction LR
+  class Utilisateur {
+    -UUID id
+    -String identifiant
+    -String nomComplet
+    -String email
+    -String motDePasseHache
+    -String secretTotpChiffre
+    -boolean mfaActive
+    -boolean actif
+    -NiveauClassification habilitation
+    -int tentativesEchouees
+    -DateTime verrouilleJusqua
+  }
+  class Role {
+    -String code
+    -String libelle
+  }
+  class Permission {
+    -String code
+    -String description
+  }
+  class Incident {
+    -UUID id
+    -String reference
+    -String titre
+    -String description
+    -String elementsTechniques
+    -CategorieEnisa categorie
+    -ImpactFonctionnel impactFonctionnel
+    -ImpactInformation impactInformation
+    -Recuperabilite recuperabilite
+    -Gravite gravite
+    -NiveauClassification classification
+    -StatutIncident statut
+    -DateTime dateDeclaration
+    -DateTime dateResolution
+    -String compteRendu
+    -String motifRejet
+  }
+  class PropositionQualification {
+    -UUID id
+    -CategorieEnisa categorie
+    -Gravite gravite
+    -NiveauClassification classification
+    -String techniqueProposee
+    -String reglesAppliquees
+    -StatutProposition statut
+    -String justificationCorrection
+    -DateTime dateCalcul
+  }
+  class DemandeModification {
+    -UUID id
+    -ChampModifiable champ
+    -String ancienneValeur
+    -String nouvelleValeur
+    -String justification
+    -StatutDemande statut
+    -String motifRefus
+    -DateTime dateDemande
+    -DateTime dateDecision
+  }
+  class Indicateur {
+    -String type
+    -String valeur
+  }
+  class TechniqueMitre {
+    -String identifiant
+    -String nom
+  }
+  class Commentaire {
+    -UUID id
+    -String contenu
+    -DateTime dateCreation
+  }
+  class EvenementChronologie {
+    -UUID id
+    -String type
+    -String description
+    -DateTime date
+  }
+  class EvenementAudit {
+    -UUID id
+    -DateTime horodatage
+    -String action
+    -String ressource
+    -String resultat
+    -String hashPrecedent
+    -String hash
+  }
+
+  Utilisateur "*" --> "1" Role : role
+  Role "*" --> "*" Permission : permissions
+  Incident "*" --> "1" Utilisateur : declarant
+  Incident "*" --> "0..1" Utilisateur : analysteAssigne
+  Incident "1" *-- "*" Commentaire : composition
+  Commentaire "*" --> "1" Utilisateur : auteur
+  Incident "1" *-- "*" EvenementChronologie : composition
+  Incident "1" *-- "*" Indicateur : composition
+  Incident "1" *-- "*" PropositionQualification : composition
+  PropositionQualification "*" --> "0..1" Utilisateur : validePar
+  Incident "1" *-- "*" DemandeModification : composition
+  DemandeModification "*" --> "1" Utilisateur : demandeur
+  DemandeModification "*" --> "0..1" Utilisateur : decideur
+  Incident "*" --> "*" TechniqueMitre : techniques
+  EvenementAudit "*" --> "0..1" Utilisateur : acteur

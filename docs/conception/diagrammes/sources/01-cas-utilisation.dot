@@ -1,0 +1,66 @@
+digraph CasUtilisation {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.25, ranksep=1.1, pad=0.3, newrank=true,
+         label=<<B>VigieSOC — Diagramme de cas d'utilisation</B>>];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=none, color="#222222"];
+
+  // Acteurs (notation UML : rectangle stéréotypé «actor»)
+  node [shape=plain, fontsize=12];
+  UA [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Utilisateur<BR/>authentifié</TD></TR></TABLE>>];
+  DEC [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Déclarant</TD></TR></TABLE>>];
+  ANA [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Analyste SOC</TD></TR></TABLE>>];
+  RESP [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Responsable SOC</TD></TR></TABLE>>];
+  ADM [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Administrateur</TD></TR></TABLE>>];
+  AUD [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Auditeur</TD></TR></TABLE>>];
+  WAZ [label="«system»\nWazuh", shape=box, style=solid, margin="0.15,0.08"];
+
+  subgraph cluster_sys {
+    label=<<B>VigieSOC</B>>; labeljust=l; fontsize=14; penwidth=1.4; color="#222222";
+    node [shape=ellipse, style=solid, width=2.2];
+    uc_login   [label="Se connecter"];
+    uc_mfa     [label="Valider le code MFA"];
+    uc_enrol   [label="Enrôler la MFA"];
+    uc_logout  [label="Se déconnecter"];
+    uc_dash    [label="Consulter le\ntableau de bord"];
+    uc_decl    [label="Déclarer un incident"];
+    uc_cons    [label="Consulter un incident"];
+    uc_comm    [label="Commenter un incident"];
+    uc_qual    [label="Qualifier un incident"];
+    uc_assign  [label="Assigner un incident"];
+    uc_rej     [label="Rejeter un incident"];
+    uc_start   [label="Passer un incident\nen cours"];
+    uc_res     [label="Résoudre un incident"];
+    uc_esc     [label="Escalader un incident"];
+    uc_clot    [label="Clôturer un incident"];
+    uc_acc     [label="Vérifier l'accès\n(RBAC + ABAC)"];
+    uc_users   [label="Gérer les comptes\nutilisateurs"];
+    uc_roles   [label="Attribuer rôle\net habilitation"];
+    uc_journal [label="Consulter le\njournal d'audit"];
+    uc_integ   [label="Vérifier l'intégrité\ndu journal"];
+    uc_auto    [label="Créer un incident\nautomatiquement"];
+  }
+
+  // Généralisation (flèche à triangle creux vers l'acteur parent)
+  edge [arrowhead=onormal, arrowsize=1.2, style=solid];
+  DEC -> UA; ANA -> UA; RESP -> UA; ADM -> UA; AUD -> UA;
+
+  // Associations
+  edge [arrowhead=none, arrowsize=1, style=solid];
+  UA -> uc_login; UA -> uc_logout; UA -> uc_dash;
+  DEC -> uc_decl; DEC -> uc_cons; DEC -> uc_comm;
+  ANA -> uc_cons; ANA -> uc_comm; ANA -> uc_qual; ANA -> uc_start; ANA -> uc_res; ANA -> uc_esc;
+  RESP -> uc_cons; RESP -> uc_comm; RESP -> uc_qual; RESP -> uc_assign; RESP -> uc_rej; RESP -> uc_clot;
+  ADM -> uc_users; ADM -> uc_roles;
+  AUD -> uc_journal; AUD -> uc_integ;
+  WAZ -> uc_auto;
+
+  // «include» et «extend»
+  edge [style=dashed, arrowhead=vee, arrowsize=0.9];
+  uc_login -> uc_mfa  [label="«include»"];
+  uc_enrol -> uc_login [label="«extend»\n(premier accès)"];
+  uc_cons  -> uc_acc  [label="«include»"];
+  uc_res   -> uc_acc  [label="«include»"];
+  uc_clot  -> uc_acc  [label="«include»"];
+
+  { rank=same; DEC; ANA; RESP; ADM; AUD; WAZ; }
+}
