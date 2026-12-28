@@ -69,14 +69,6 @@ Principes appliqués :
 | **A7** | **Habilitation de l'analyste assigné** : on n'assigne un incident qu'à un Analyste dont l'habilitation est ≥ à sa classification ; un reclassement au-dessus de cette habilitation impose une réassignation dans la même action | L'analyste assigné peut toujours lire son incident | RG-17 |
 | **A8** | **Classement « Secret »** : seul le Responsable SOC donne ou retire la classification « Secret » ; la proposition automatique ne propose jamais « Secret » ni « Public » | Le niveau le plus sensible reste une décision humaine | RG-16 |
 
----|---|---|
-| **A1** | **No Read Up** : habilitation(utilisateur) ≥ classification(incident) | Aucune action, même la lecture, sur un incident trop classifié (seule exception : A2) |
-| **A2** | **Propriété** : un Déclarant n'accède qu'aux incidents **qu'il a déclarés** ; pour ceux-ci, il voit toujours le statut et ce qu'il a lui-même fourni, quelle que soit la classification ; les éléments ajoutés par le SOC restent soumis à A1 | Bloque l'IDOR entre employés, sans empêcher le déclarant de suivre son propre incident |
-| **A3** | **Affectation** : un Analyste ne **modifie** (passer en cours, résoudre, escalader) que les incidents **qui lui sont assignés** | Il peut lire les autres incidents dans la limite de A1 |
-| **A4** | **Statut** : chaque action n'est possible que dans le bon état (ex. résoudre seulement si « En cours ») ; un incident « Clôturé » ou « Rejeté » n'est plus modifiable | Correspond aux **gardes** Event-B |
-| **A5** | **Séparation des tâches** : un Responsable ne clôture pas un incident qu'il a lui-même déclaré ; un Administrateur ne modifie pas son propre rôle ni sa propre habilitation | Évite l'auto-validation et l'élévation de privilèges |
-| **A6** | **Environnement** : la session doit avoir validé la MFA | Aucune action sur les incidents sans MFA |
-
 ---
 
 ## 4. Comment une décision est prise

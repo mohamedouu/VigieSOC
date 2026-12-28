@@ -29,3 +29,9 @@ tmp/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Rodin (Event-B) : fichiers regeneres automatiquement
+eventb/.metadata/
+eventb/**/*.bcc
+eventb/**/*.bcm
+eventb/**/*.bpo
