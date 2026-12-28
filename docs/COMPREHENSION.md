@@ -1,6 +1,6 @@
 # COMPRÉHENSION DU SUJET — VigieSOC
 
-> Phase 0. Réponses aux questions du jury. Version 1 — 15 novembre 2026, à compléter par le binôme.
+> Phase 0. Réponses aux questions du jury. Version 2 — 12 décembre 2026 (aligné sur le cahier des charges v1.3). Version 1 — 15 novembre 2026.
 
 ## 1. Pourquoi avons-nous choisi ce sujet ?
 - **Il place la sécurité au cœur du système.** Une plateforme d'incidents contient des informations très sensibles : comptes compromis, adresses IP, preuves. Un attaquant qui y accède sait ce que l'organisation a détecté et ce qu'elle n'a pas vu. La sécurité n'y est donc pas un ajout, mais une condition d'existence.
@@ -26,15 +26,17 @@
 3. protège les comptes par **MFA** et les données par **chiffrement** ;
 4. enregistre chaque action dans un **journal d'audit chaîné par hachage** ;
 5. a un cycle de vie **spécifié et prouvé en Event-B** (Rodin) ;
-6. est développée selon une démarche **DevSecOps** (contrôles de sécurité automatiques dans le pipeline) ;
-7. démontre sa sécurité par la démarche **Avant / Après / Validation** sur deux versions (v0-vulnerable et v1-secure) ;
-8. en extension, reçoit automatiquement les alertes de **Wazuh** et les associe à MITRE ATT&CK.
+6. **aide l'Analyste à qualifier** chaque incident avec des règles fondées sur des normes internationales (ENISA, NIST SP 800-61 / CISA, MITRE ATT&CK) ; l'Analyste garde le contrôle et valide ;
+7. permet au déclarant de **corriger son incident par une demande de modification** tracée, sans effacer la déclaration d'origine ;
+8. démontre sa sécurité par la démarche **Avant / Après / Validation** sur deux versions (v0-vulnerable et v1-secure) ;
+9. en phase finale, si le temps le permet : une chaîne **DevSecOps** (contrôles de sécurité automatiques dans le pipeline) et la réception automatique des alertes de **Wazuh**.
 
 ## 4. Objectifs mesurables
 | Objectif | Mesure de réussite |
 |---|---|
 | Cycle de vie conforme | 100 % des obligations de preuve Event-B déchargées ; transitions interdites refusées par l'API |
 | Contrôle d'accès | Chaque permission et chaque règle ABAC couverte par un test qui autorise et un test qui refuse |
-| Efficacité des contre-mesures | Les attaques S1, S2, S3 et S6 réussissent sur v0 et échouent sur v1 |
-| DevSecOps | Le pipeline bloque automatiquement une vulnérabilité critique |
+| Efficacité des contre-mesures | Les attaques prioritaires S1, S2 et S3 réussissent sur v0 et échouent sur v1 (S4 et S5 ensuite) |
+| Aide à la qualification | Une proposition normée, avec la règle appliquée, pour chaque incident ; validée ou corrigée par l'Analyste |
+| DevSecOps (phase finale) | Le pipeline bloque automatiquement une vulnérabilité critique (scénario S6) |
 | Traçabilité | Toute altération du journal d'audit est détectée |

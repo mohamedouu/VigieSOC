@@ -1,5 +1,6 @@
 # ARCHITECTURE — VigieSOC
 
+> Version 0.2 — 12 décembre 2026 (réseaux Docker précisés, journal d'audit dans un schéma PostgreSQL protégé, diagramme de déploiement UML).
 > Version 0.1 — 12 décembre 2026. Synthèse de l'architecture présentée dans le rapport d'avancement (section 7).
 > Les **versions exactes** des composants seront fixées et justifiées lors de l'initialisation du projet. Les justifications détaillées iront dans les fiches `docs/adr/`.
 
@@ -7,15 +8,16 @@
 Architecture en trois niveaux (présentation, application, données), conteneurisée avec Docker Compose. Chaque niveau est placé dans un réseau Docker séparé : un attaquant qui compromet un composant ne peut pas atteindre directement les autres.
 
 Schéma : `docs/architecture/architecture.png` (source `architecture.svg`).
+Diagramme de déploiement UML : `docs/conception/diagrammes/08-deploiement.png` (source `sources/08-deploiement.dot`).
 
 ## 2. Les cinq zones
 | Zone | Contenu | Réseau | Phase |
 |---|---|---|---|
 | ① Frontale (DMZ) | Nginx + ModSecurity (OWASP CRS) : TLS, WAF, limitation de débit, en-têtes HTTP | `front` | Développement |
-| ② Applicative | Frontend Next.js ; Backend Spring Boot (Spring Security, MFA TOTP, RBAC + ABAC, validation, journalisation) | `front` + `back` | Développement |
-| ③ Données (isolée) | PostgreSQL ; journal d'audit chaîné | `data` (sans accès extérieur) | Développement |
+| ② Applicative | Frontend Next.js (réseaux `front` + `back`) ; Backend Spring Boot (Spring Security, MFA TOTP, RBAC + ABAC, validation, journalisation ; réseaux `front` + `back` + `data`) | `front`, `back` | Développement |
+| ③ Données (isolée) | PostgreSQL : schéma `app` (incidents, comptes) et schéma `audit` (journal chaîné) | `data` (réseau interne Docker, sans accès extérieur ; seul le backend y est relié) | Développement |
 | ④ Chaîne DevSecOps | GitHub Actions : Gitleaks → Semgrep → Dependency-Check → Trivy → ZAP, barrière bloquante | — | **Phase finale** |
-| ⑤ Supervision | Wazuh (SIEM), webhook signé HMAC vers le backend | `supervision` | **Phase finale** |
+| ⑤ Supervision | Wazuh (SIEM), webhook signé HMAC vers le backend | `supervision` (Wazuh + backend) | **Phase finale** |
 
 ## 3. Composants et rôle dans la sécurité
 | Composant | Rôle | Apport de sécurité |
@@ -24,11 +26,12 @@ Schéma : `docs/architecture/architecture.png` (source `architecture.svg`).
 | Frontend Next.js | Interface utilisateur | Encodage des sorties, Content Security Policy ; aucune règle de sécurité seulement côté navigateur |
 | Backend Spring Boot | API REST en couches (contrôleur, service, accès aux données) | Authentification MFA, RBAC + ABAC, validation des entrées, CSRF, journalisation |
 | PostgreSQL | Stockage des incidents et des comptes | Réseau isolé, compte à moindre privilège, champs sensibles chiffrés (AES-256-GCM) |
-| Journal d'audit | Trace de chaque action et de chaque refus | Ajout seul, chaînage SHA-256 : toute altération est détectée |
+| Journal d'audit | Trace de chaque action et de chaque refus | Schéma `audit` : le rôle applicatif n'a que les droits INSERT et SELECT (ajout seul) ; chaînage SHA-256 : toute altération est détectée |
 
 ## 4. Flux principaux
-1. Navigateur → Nginx (HTTPS) → Next.js (pages) ou Spring Boot (`/api`).
-2. Spring Boot → PostgreSQL (JDBC, compte applicatif sans droits d'administration).
+1. Navigateur → Nginx (HTTPS, seul port publié : 443) → Next.js (pages) ou Spring Boot (`/api`), sur le réseau `front`.
+1b. Next.js → Spring Boot pour les appels API faits côté serveur, sur le réseau `back`.
+2. Spring Boot → PostgreSQL (JDBC, réseau `data`, compte applicatif sans droits d'administration).
 3. Spring Boot → journal d'audit (ajout seul).
 4. Phase finale : Wazuh → Spring Boot (webhook signé HMAC, horodatage anti-rejeu).
 
@@ -37,9 +40,9 @@ Schéma : `docs/architecture/architecture.png` (source `architecture.svg`).
 |---|---|---|
 | `auth` | comptes, Argon2id, verrouillage, MFA TOTP, sessions | BF-01 à BF-05, ES-01 à ES-04, ES-19 |
 | `incident` | modèle, cycle de vie, commentaires, chronologie | BF-06 à BF-16, RG-01 à RG-03 |
-| `access` | `IncidentAccessPolicy` (ABAC), permissions (RBAC) | ES-05, RG-04 à RG-08 |
+| `access` | `IncidentAccessPolicy` (ABAC, règles A1 à A8), permissions (RBAC) | ES-05, ES-18, RG-04 à RG-08, RG-17 |
 | `qualification` | règles G1–G7 et C1–C4, propositions | BF-26, BF-27, RG-15, RG-16 |
-| `modification` | demandes de modification | BF-23 à BF-25, RG-10 à RG-14 |
+| `modification` | demandes de modification | BF-23 à BF-25, RG-10 à RG-14, RG-18 |
 | `audit` | journal chaîné, vérification d'intégrité | BF-20, BF-21, ES-12, ES-20 |
 
 ## 6. Versions (à fixer lors de l'initialisation)

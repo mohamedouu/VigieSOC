@@ -1,0 +1,57 @@
+digraph EtatsObjets {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.7, ranksep=1.0, pad=0.3, newrank=true,
+         label=<<B>VigieSOC — Cycles de vie d'une proposition de qualification et d'une demande de modification</B>>];
+  node  [fontname="Helvetica", fontsize=13, shape=box, style="rounded", penwidth=1.3, height=0.55, width=1.4];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=vee, arrowsize=0.8, color="#222222"];
+
+  // b) DemandeModification (StatutDemande)
+  subgraph cluster_dem {
+    label=<<B>b) DemandeModification</B>  <FONT POINT-SIZE="11">(BF-23 à BF-25, RG-10 à RG-14)</FONT>>;
+    labeljust=l; fontsize=14; style=solid; color="#555555"; penwidth=1.2;
+    d_init  [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+    d_att   [label="En attente"];
+    d_acc   [label="Acceptée"];
+    d_ref   [label="Refusée"];
+    d_final [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+    d_note  [shape=note, style=solid, fontsize=10, label="Invariants (Event-B M2) :\n• au plus une demande En attente par incident ;\n• demande En attente ⇒ incident ni Clôturé ni Rejeté (RG-18) ;\n• décideur ≠ demandeur."];
+
+    d_init -> d_att [label="demander(champ, nouvelleValeur, justification)\n[demandeur = déclarant ∧ champ fourni par le déclarant ∧\nincident ni Clôturé ni Rejeté ∧\naucune autre demande en attente] /\nnotifier le décideur ; journaliser"];
+    d_att -> d_acc [label="accepter\n[décideur = analyste assigné, sinon un Responsable\n(aussi si l'analyste assigné est le demandeur) ;\ndécideur ≠ demandeur] /\nappliquer la valeur ; ancienne valeur → chronologie ;\nrecalculer la proposition si un impact change ; journaliser"];
+    d_att -> d_ref [label="refuser(motif)\n[même décideur ∧ motif non vide] /\nmotif visible par le déclarant ; journaliser"];
+    d_acc -> d_final;
+    d_ref -> d_final;
+    d_note -> d_att [style=dashed, arrowhead=none, constraint=false];
+    { rank=same; d_acc; d_ref; }
+    { rank=same; d_init; d_note; }
+  }
+
+  // a) PropositionQualification (StatutProposition)
+  subgraph cluster_prop {
+    label=<<B>a) PropositionQualification</B>  <FONT POINT-SIZE="11">(BF-26, BF-27, RG-15, RG-16)</FONT>>;
+    labeljust=l; fontsize=14; style=solid; color="#555555"; penwidth=1.2;
+    p_init  [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+    p_prop  [shape=plain, style="", label=<<TABLE STYLE="rounded" BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD><FONT POINT-SIZE="13">Proposée</FONT></TD></TR><HR/>
+      <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">recalculer [récupérabilité renseignée ∨</FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">  réponse d'impact modifiée] / mettre à jour</FONT></TD></TR></TABLE>>];
+    p_val   [label="Validée"];
+    p_cor   [label="Corrigée"];
+    p_final [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+    p_note  [shape=note, style=solid, fontsize=10, label="• SECRET et PUBLIC ne sont jamais proposés (C4, RG-16).\n• Chaque proposition affiche la règle appliquée (ENF-07).\n• Après validation, un recalcul (BF-27) crée une nouvelle\n  proposition ; l'ancienne reste dans l'historique."];
+
+    p_init -> p_prop [label="calculer (à la déclaration) /\nappliquer G1–G7 et C1–C4 ;\nnoter les règles appliquées"];
+    p_prop -> p_val [label="valider\n[Analyste habilité ou Responsable] /\nreporter dans l'incident ;\nsi l'incident est Nouveau : → Qualifié ;\njournaliser"];
+    p_prop -> p_cor [label="corriger(valeurs, justification)\n[justification non vide ∧\n« Secret » ⇒ Responsable] /\nreporter dans l'incident ;\nsi l'incident est Nouveau : → Qualifié ;\njournaliser"];
+    p_val -> p_final;
+    p_cor -> p_final;
+    p_note -> p_prop [style=dashed, arrowhead=none, constraint=false];
+    { rank=same; p_val; p_cor; }
+    { rank=same; p_init; p_note; }
+  }
+
+  // aligner les deux machines à gauche, l'une sous l'autre
+  { rank=same; d_init; p_init; }
+  { rank=same; d_att; p_prop; }
+  { rank=same; d_acc; d_ref; p_val; p_cor; }
+  p_init -> d_init [style=invis];
+}

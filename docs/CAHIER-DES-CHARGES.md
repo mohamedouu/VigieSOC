@@ -1,6 +1,7 @@
 # CAHIER DES CHARGES — VigieSOC
 
-> Phase 1. Version 1.2 — 12 décembre 2026 (retours de l'encadrante : demande de modification, pré-qualification fondée sur des normes internationales, état de l'art, report de DevSecOps et de Wazuh en phase finale).
+> Phase 1. Version 1.3 — 12 décembre 2026 (revue de cohérence : qualification par l'Analyste ou le Responsable, affectation selon l'habilitation (RG-17), pas de clôture ni de rejet avec une demande en attente (RG-18), incidents « Secret » traités par un Analyste habilité, nature déclarée conservée, références OWASP ASVS 5.0 et Top 10:2025, découpage Event-B unique).
+> Version 1.2 — 12 décembre 2026 (retours de l'encadrante : demande de modification, pré-qualification fondée sur des normes internationales, état de l'art, report de DevSecOps et de Wazuh en phase finale).
 > Version 1.1 — 29 novembre 2026 (correction des règles RG-04 et RG-05).
 > Projet M18 « Projet de Développement de Systèmes Sécurisés », Master 2I2S, Université Mohammed V de Rabat.
 
@@ -28,11 +29,11 @@ Détail des motivations : `docs/COMPREHENSION.md`. Comparaison avec les outils e
 | Acteur | Description | Habilitation typique |
 |---|---|---|
 | **Déclarant** | Employé qui signale un incident, suit les siens et demande leur correction | Interne |
-| **Analyste SOC (N1)** | Qualifie et traite les incidents qui lui sont assignés ; traite les demandes de modification de ces incidents | Confidentiel |
-| **Responsable SOC** | Assigne, rejette, clôture ; supervise les délais ; traite les demandes de modification des incidents non assignés | Secret |
+| **Analyste SOC (N1)** | Trie les nouveaux incidents (valide ou corrige la qualification proposée) ; traite les incidents qui lui sont assignés et leurs demandes de modification | Confidentiel (Secret pour les analystes habilités par l'Administrateur) |
+| **Responsable SOC** | Assigne, rejette, clôture ; peut valider ou corriger une qualification ; seul à classer un incident « Secret » ; traite les demandes de modification des incidents non assignés ; supervise les délais. Il ne traite pas lui-même les incidents (séparation des tâches) | Secret |
 | **Administrateur** | Gère les comptes, les rôles et les habilitations ; ne lit aucun incident | — |
 | **Auditeur** | Consulte le journal d'audit et vérifie son intégrité ; ne modifie rien | — |
-| **Wazuh** (système externe, extension de phase finale) | Envoie une alerte qui crée automatiquement un incident | — |
+| **Wazuh** (système externe, extension de phase finale) | Envoie une alerte qui crée automatiquement un incident ; cet incident n'a pas de déclarant | — |
 
 ## 4. Besoins fonctionnels
 Priorité : **M** = indispensable (MVP), **S** = souhaitable (lot 2), **E** = extension de phase finale.
@@ -49,11 +50,11 @@ Priorité : **M** = indispensable (MVP), **S** = souhaitable (lot 2), **E** = ex
 ### 4.2 Gestion des incidents
 | ID | Besoin | Priorité |
 |---|---|---|
-| BF-06 | Déclarer un incident : titre, description, nature de l'incident, éléments techniques et réponses aux questions d'impact (§ 4.5) | M |
+| BF-06 | Déclarer un incident : titre, description, nature de l'incident (réponse à Q1, conservée telle quelle), éléments techniques et réponses aux questions d'impact Q2 et Q3 (§ 4.5) | M |
 | BF-07 | Lister les incidents avec filtres (statut, gravité, classification, catégorie) et recherche | M |
 | BF-08 | Consulter le détail d'un incident : informations, chronologie, commentaires, demandes de modification | M |
-| BF-09 | Qualifier un incident : valider ou corriger la proposition automatique (catégorie ENISA, gravité, classification, technique MITRE ATT&CK) ; toute correction est justifiée | M |
-| BF-10 | Assigner un incident à un analyste ; le réassigner | M |
+| BF-09 | Qualifier un incident (tri) : un Analyste habilité ou le Responsable SOC valide ou corrige la proposition automatique (catégorie ENISA, gravité, classification, technique MITRE ATT&CK) ; toute correction est justifiée | M |
+| BF-10 | Assigner un incident à un analyste dont l'habilitation est suffisante (RG-17) ; le réassigner | M |
 | BF-11 | Rejeter un incident (faux positif) avec un motif | M |
 | BF-12 | Passer un incident « En cours », puis le marquer « Résolu » avec un compte rendu | M |
 | BF-13 | Escalader un incident au Responsable SOC | M |
@@ -75,8 +76,9 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 **Déroulement :**
 1. Le Déclarant ouvre son incident et clique sur « Demander une modification ».
 2. Il choisit le champ (titre, description…), écrit la nouvelle valeur et une justification (par exemple : « j'ai oublié de dire que le PC redémarre seul »).
-3. L'Analyste assigné, ou le Responsable si personne n'est assigné, accepte ou refuse avec un motif.
+3. L'Analyste assigné, ou le Responsable si personne n'est assigné (ou si l'analyste assigné est lui-même le demandeur), accepte ou refuse avec un motif.
 4. Si la demande est acceptée, la nouvelle valeur s'applique. L'ancienne valeur reste visible dans la chronologie, et tout est inscrit dans le journal d'audit.
+5. Tant qu'une demande est en attente, l'incident ne peut être ni clôturé ni rejeté (RG-18) : le déclarant reçoit toujours une réponse.
 
 ### 4.4 Supervision et audit
 | ID | Besoin | Priorité |
@@ -84,7 +86,7 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | BF-19 | Tableau de bord adapté au rôle : incidents par statut et gravité, délais de traitement | M |
 | BF-20 | Consulter le journal d'audit (qui, quoi, quand, résultat) | M |
 | BF-21 | Lancer la vérification d'intégrité du journal d'audit et voir le résultat | M |
-| BF-22 | Créer automatiquement un incident à partir d'une alerte Wazuh, avec sa technique MITRE ATT&CK | E |
+| BF-22 | Créer automatiquement un incident à partir d'une alerte Wazuh, avec sa catégorie et sa technique MITRE ATT&CK proposées ; l'Analyste renseigne les impacts puis valide | E |
 
 ### 4.5 Pré-qualification automatique fondée sur des normes internationales
 À la déclaration, la plateforme calcule une **proposition de qualification**. Ce n'est qu'une aide : l'Analyste garde le contrôle et valide ou corrige chaque élément (RG-15).
@@ -105,7 +107,7 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 #### b) Questions et correspondance avec les normes
 | Question (en mots simples) | Qui répond | Réponses possibles | Norme |
 |---|---|---|---|
-| Q1. Que s'est-il passé ? | Déclarant | Une réponse par classe ENISA (tableau c) | ENISA |
+| Q1. Que s'est-il passé ? | Déclarant | Une réponse par classe ENISA (tableau c) ; conservée comme « nature déclarée », distincte de la catégorie validée | ENISA |
 | Q2. Pouvez-vous encore travailler normalement ? | Déclarant | AUCUN impact · FAIBLE (gêne, travail possible) · IMPORTANT (service non critique fortement perturbé ou arrêté) · CRITIQUE (service critique fortement perturbé ou arrêté) | CISA *Functional Impact* (8 niveaux regroupés en 4) |
 | Q3. Des données ont-elles été vues, volées, modifiées ou détruites ? | Déclarant | AUCUNE · SUSPECTÉ (non confirmé) · DONNÉES PERSONNELLES · DONNÉES INTERNES SENSIBLES · IDENTIFIANTS D'ADMINISTRATION · DESTRUCTION | CISA *Information Impact* |
 | Q4. Combien de temps et de moyens pour revenir à la normale ? | Analyste | RÉGULIÈRE (moyens existants) · AVEC RENFORT · ÉTENDUE (délai imprévisible, aide extérieure) · IMPOSSIBLE | CISA *Recoverability* |
@@ -125,7 +127,7 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | Autre / je ne sais pas | Other | — |
 | (réservé au SOC) Exercice ou test | Test | — |
 
-#### d) Règles de gravité (la plus haute s'applique)
+#### d) Règles de gravité (G7 est prioritaire ; sinon, la plus haute de G1 à G6 s'applique)
 | Règle | Condition | Gravité proposée |
 |---|---|---|
 | G1 | Q2 = CRITIQUE | CRITIQUE |
@@ -134,7 +136,7 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | G4 | Q2 = IMPORTANT, ou Q3 = DONNÉES PERSONNELLES ou DONNÉES INTERNES SENSIBLES, ou Q4 = ÉTENDUE | ÉLEVÉE |
 | G5 | Q2 = FAIBLE, ou Q3 = SUSPECTÉ, ou catégorie Intrusions ou Malicious Code | MOYENNE |
 | G6 | Aucune règle ci-dessus | FAIBLE |
-| G7 | Catégorie Test | INFO |
+| G7 | Catégorie Test (exercice ; choisie seulement par le SOC) — exception prioritaire sur G1 à G6 | INFO |
 
 #### e) Règles de classification
 | Règle | Condition | Classification proposée |
@@ -152,45 +154,51 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | RG-03 | Un incident « Clôturé » ou « Rejeté » n'est plus modifiable. |
 | RG-04 | Un utilisateur n'accède à un incident que si son habilitation ≥ la classification de l'incident (seule exception : RG-05). |
 | RG-05 | Un Déclarant n'accède qu'aux incidents qu'il a déclarés. Pour ses propres incidents, il peut toujours consulter le statut et les informations qu'il a lui-même fournies, quelle que soit la classification ; les éléments ajoutés par le SOC (qualification, indicateurs, analyse, commentaires des analystes) restent soumis à RG-04. |
-| RG-06 | Un Analyste ne modifie que les incidents qui lui sont assignés. |
+| RG-06 | Un Analyste ne passe en cours, ne résout, n'escalade et ne traite les demandes de modification que pour les incidents qui lui sont assignés. Exception : tout Analyste dont l'habilitation est suffisante peut qualifier un incident « Nouveau » (tri, RG-15). |
 | RG-07 | Un Responsable ne clôture pas un incident qu'il a lui-même déclaré. |
 | RG-08 | Un Administrateur ne modifie ni son propre rôle ni sa propre habilitation. |
 | RG-09 | Un incident non encore qualifié est traité comme « Confidentiel » par défaut. |
 | RG-10 | Le Déclarant ne modifie jamais directement un incident : toute correction passe par une demande de modification. |
-| RG-11 | Une demande ne concerne qu'un incident du demandeur et que les informations qu'il a lui-même fournies (titre, description, nature, éléments techniques, réponses aux questions d'impact). |
-| RG-12 | Une demande est traitée par l'Analyste assigné ou, si aucun analyste n'est assigné, par le Responsable SOC ; celui qui décide n'est jamais celui qui demande. |
+| RG-11 | Une demande ne concerne qu'un incident déclaré par le demandeur (jamais un incident créé par Wazuh) et que les informations qu'il a lui-même fournies (titre, description, nature déclarée, éléments techniques, réponses Q2 et Q3). |
+| RG-12 | Une demande est traitée par l'Analyste assigné ; si aucun analyste n'est assigné, ou si l'analyste assigné est lui-même le demandeur, elle est traitée par un Responsable SOC. Celui qui décide n'est jamais celui qui demande. |
 | RG-13 | Aucune demande sur un incident Clôturé ou Rejeté ; un incident a au plus une demande en attente à la fois. |
 | RG-14 | Une demande acceptée conserve l'ancienne valeur dans la chronologie ; un refus est toujours motivé, et le motif est visible par le déclarant. |
-| RG-15 | La qualification automatique est une proposition : l'incident ne passe à « Qualifié » qu'après validation par un Analyste ; toute correction de la proposition est justifiée et journalisée. |
+| RG-15 | La qualification automatique est une proposition : l'incident ne passe à « Qualifié » qu'après validation par un Analyste dont l'habilitation est suffisante ou par un Responsable SOC ; toute correction de la proposition est justifiée et journalisée. |
 | RG-16 | La classification SECRET n'est jamais proposée automatiquement : seul le Responsable SOC peut classer un incident « Secret ». |
+| RG-17 | Un incident n'est assigné qu'à un Analyste dont l'habilitation est ≥ à sa classification. Si un incident assigné est reclassé au-dessus de l'habilitation de son analyste, il est réassigné dans la même action. |
+| RG-18 | Un incident ne peut être ni clôturé ni rejeté tant qu'une demande de modification est en attente. |
 
-Ces règles sont les **invariants et les gardes** du modèle Event-B (M0 : RG-01 à RG-03 ; M1 : rôles ; M2 : RG-04 à RG-06 et RG-10 à RG-14).
+Ces règles sont les **invariants et les gardes** du modèle Event-B :
+- **M0** (machine abstraite, cycle de vie) : RG-01, RG-02, RG-03 ;
+- **M1** (1er raffinement : rôles, permissions, affectation, séparation des tâches) : RG-06, RG-07, RG-08 ;
+- **M2** (2e raffinement : habilitations, classification, propriété, demandes de modification, qualification) : RG-04, RG-05, RG-09 à RG-18.
 
 ## 5. Exigences non fonctionnelles
 
 ### 5.1 Exigences de sécurité
-| ID | Exigence | Référence | Scénario |
-|---|---|---|---|
-| ES-01 | Mots de passe hachés avec Argon2id ; politique de robustesse | OWASP ASVS V2 | S3 |
-| ES-02 | MFA TOTP obligatoire pour tous les comptes | ASVS V2 | S3 |
-| ES-03 | Limitation du nombre de tentatives de connexion et verrouillage temporaire | ASVS V2 | S3 |
-| ES-04 | Sessions sécurisées : cookies HttpOnly, Secure, SameSite ; expiration | ASVS V3 | — |
-| ES-05 | Contrôle d'accès RBAC + ABAC vérifié côté serveur pour chaque requête et chaque objet ; refus par défaut | ASVS V4, OWASP A01 | S1 |
-| ES-06 | Validation de toutes les entrées côté serveur ; requêtes paramétrées | ASVS V5, OWASP A03 | S2 |
-| ES-07 | Encodage des sorties et Content Security Policy stricte | ASVS V5, V14 | S2 |
-| ES-08 | Protection CSRF | ASVS V4 | — |
-| ES-09 | Chiffrement en transit (TLS 1.2 minimum, 1.3 recommandé) | ASVS V9 | — |
-| ES-10 | Chiffrement au repos des champs sensibles (AES-256-GCM) | ASVS V6 | S5 |
-| ES-11 | Secrets hors du code source ; aucun secret dans Git | ASVS V6 | S6 |
-| ES-12 | Journal d'audit en ajout seul, chaîné par hachage SHA-256 ; refus d'accès journalisés | ASVS V7 | S4 |
-| ES-13 | Messages d'erreur sans information technique sensible | ASVS V7 | — |
-| ES-14 | En-têtes de sécurité HTTP (HSTS, X-Content-Type-Options, etc.) | ASVS V14 | — |
-| ES-15 | WAF devant l'application | Défense en profondeur | S2, S3 |
-| ES-16 | Conteneurs non-root, images scannées, réseau segmenté | CIS Docker | S6 |
-| ES-17 | Pipeline CI/CD avec SAST, SCA, détection de secrets, DAST, scan d'images, et barrière bloquante — **phase finale** | DevSecOps | S6 |
-| ES-18 | Séparation des tâches entre Administrateur, Auditeur et rôles opérationnels | Moindre privilège | — |
-| ES-19 | Sécurité par défaut : aucun compte ni mot de passe par défaut ; le premier administrateur est créé au premier lancement, avec MFA obligatoire | Secure by Default | S3 |
-| ES-20 | Toute demande de modification et toute décision de qualification sont journalisées (qui, quand, valeur avant / après, justification) | ASVS V7 | S4 |
+Références : chapitres et sections de l'**OWASP ASVS 5.0.0** (mai 2025) et catégories de l'**OWASP Top 10:2025**. Chaque exigence est vérifiée par au moins un test ; les plus critiques sont aussi démontrées par un scénario d'attaque (§ 6).
+| ID | Exigence | OWASP ASVS 5.0 | OWASP Top 10:2025 | Scénario |
+|---|---|---|---|---|
+| ES-01 | Mots de passe hachés avec Argon2id ; politique de robustesse | V6.2, V11.4 | A07 | S3 |
+| ES-02 | MFA TOTP obligatoire pour tous les comptes | V6.5 | A07 | S3 |
+| ES-03 | Limitation des tentatives (mot de passe et code MFA), verrouillage temporaire, message générique qui ne révèle pas si le compte existe | V6.3, V2.4 | A07 | S3 |
+| ES-04 | Sessions sécurisées : cookies HttpOnly, Secure, SameSite ; expiration ; identifiant de session régénéré après connexion | V7, V3.3 | A07 | — |
+| ES-05 | Contrôle d'accès RBAC + ABAC vérifié côté serveur pour chaque requête et chaque objet ; refus par défaut | V8 | A01 | S1 |
+| ES-06 | Validation de toutes les entrées côté serveur ; requêtes paramétrées | V2.2, V1.2 | A05 | S2 |
+| ES-07 | Encodage des sorties et Content Security Policy stricte | V1.2, V3.4 | A05 | S2 |
+| ES-08 | Protection CSRF | V3.5 | A01 | — |
+| ES-09 | Chiffrement en transit (TLS 1.2 minimum, 1.3 recommandé) | V12 | A04 | — |
+| ES-10 | Chiffrement au repos des champs sensibles (AES-256-GCM) | V11, V14 | A04 | S5 |
+| ES-11 | Secrets hors du code source ; aucun secret dans Git | V13.3 | A02 | S6 |
+| ES-12 | Journal d'audit en ajout seul, chaîné par hachage SHA-256 ; refus d'accès journalisés | V16.3, V16.4 | A09 | S4 |
+| ES-13 | Messages d'erreur sans information technique sensible ; en cas d'erreur, l'accès est refusé | V16.5 | A10 | — |
+| ES-14 | En-têtes de sécurité HTTP (HSTS, X-Content-Type-Options, etc.) | V3.4 | A02 | — |
+| ES-15 | WAF devant l'application | Défense en profondeur | A05 | S2, S3 |
+| ES-16 | Conteneurs non-root, images scannées, réseau segmenté | CIS Docker Benchmark | A02 | S6 |
+| ES-17 | Pipeline CI/CD avec SAST, SCA, détection de secrets, DAST, scan d'images, et barrière bloquante — **phase finale** | DevSecOps | A03, A08 | S6 |
+| ES-18 | Séparation des tâches entre Administrateur, Auditeur et rôles opérationnels ; le Responsable SOC ne traite pas lui-même les incidents | V8 | A01 | — |
+| ES-19 | Sécurité par défaut : aucun compte ni mot de passe par défaut ; le premier administrateur est créé au premier lancement, avec MFA obligatoire | V13 | A02, A07 | S3 |
+| ES-20 | Toute demande de modification et toute décision de qualification sont journalisées (qui, quand, valeur avant / après, justification) | V16.3 | A09 | S4 |
 
 ### 5.2 Autres exigences
 | ID | Exigence |
@@ -250,6 +258,7 @@ Deux versions de la plateforme, dans un environnement de test isolé :
 - [ ] Toutes les règles de gestion sont respectées par l'API (tests) et prouvées en Event-B.
 - [ ] Les 3 scénarios prioritaires (S1, S2, S3) sont démontrés Avant / Après / Validation.
 - [ ] Chaque règle de pré-qualification (G1–G7, C1–C4) est couverte par un test.
+- [ ] Chaque règle de gestion (RG-01 à RG-18) est couverte par un test qui l'accepte et un test qui la refuse.
 - [ ] L'application se lance en suivant le README.
 - [ ] Chaque choix technologique a sa fiche ADR.
 - [ ] Phase finale (si réalisée) : le pipeline bloque une vulnérabilité critique.

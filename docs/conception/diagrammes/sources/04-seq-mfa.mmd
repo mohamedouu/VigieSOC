@@ -1,5 +1,5 @@
 ---
-title: "VigieSOC — Séquence : connexion avec authentification multifacteur (MFA)"
+title: "VigieSOC — Séquence : connexion avec authentification multifacteur (MFA), v1.3"
 ---
 sequenceDiagram
   autonumber
@@ -12,21 +12,30 @@ sequenceDiagram
 
   U->>N: saisit identifiant + mot de passe
   N->>W: POST /api/auth/login (HTTPS)
-  W->>A: requête filtrée
+  W->>A: requête filtrée (limitation de débit par adresse IP)
   activate A
-  A->>A: vérifier la limitation de débit
-  A->>DB: charger l'utilisateur
-  DB-->>A: utilisateur (hash Argon2id, compteur, verrou)
-  A->>A: vérifier le mot de passe (Argon2id)
-  alt mot de passe invalide
-    A->>DB: incrémenter tentativesEchouees
-    opt tentatives ≥ 5
-      A->>DB: verrouiller le compte 15 min
+  A->>DB: charger l'utilisateur par identifiant
+  DB-->>A: utilisateur (hash Argon2id, compteurs, verrouilleJusqua) ou rien
+  alt identifiant inconnu
+    A->>A: calcul Argon2id factice (même durée de réponse)
+    A->>J: LOGIN_ECHEC (identifiant inconnu)
+    A-->>N: 401 « Identifiant ou mot de passe incorrect »
+  else compte verrouillé (verrouilleJusqua > maintenant)
+    A->>J: LOGIN_REFUSE_COMPTE_VERROUILLE
+    A-->>N: 401 « Identifiant ou mot de passe incorrect »
+  else compte actif
+    A->>A: vérifier le mot de passe (Argon2id)
+    alt mot de passe invalide
+      A->>DB: tentativesEchouees + 1
+      opt tentativesEchouees ≥ 5
+        A->>DB: verrouiller le compte 15 min
+        A->>J: COMPTE_VERROUILLE
+      end
+      A->>J: LOGIN_ECHEC
+      A-->>N: 401 « Identifiant ou mot de passe incorrect »
+    else mot de passe valide
+      A-->>N: 200 MFA requise (session partielle, valable 5 min)
     end
-    A->>J: LOGIN_ECHEC
-    A-->>N: 401 Identifiants invalides (message générique)
-  else mot de passe valide
-    A-->>N: 200 MFA requise (session partielle)
   end
   deactivate A
   N-->>U: demande le code à 6 chiffres
@@ -34,15 +43,20 @@ sequenceDiagram
   N->>W: POST /api/auth/mfa
   W->>A: requête filtrée
   activate A
-  A->>A: vérifier le code TOTP
+  A->>A: vérifier le code TOTP (fenêtre ± 30 s, code déjà utilisé refusé)
   alt code valide
     A->>A: régénérer l'identifiant de session
-    A->>DB: réinitialiser tentativesEchouees
+    A->>DB: remettre à zéro tentativesEchouees et echecsMfa
     A->>J: LOGIN_SUCCES
     A-->>N: 200 + cookie de session (HttpOnly, Secure, SameSite=Strict)
     N-->>U: tableau de bord
   else code invalide
+    A->>DB: echecsMfa + 1
+    opt echecsMfa ≥ 5
+      A->>DB: verrouiller le compte 15 min, fermer la session partielle
+      A->>J: COMPTE_VERROUILLE
+    end
     A->>J: MFA_ECHEC
-    A-->>N: 401 Code invalide
+    A-->>N: 401 « Code invalide »
   end
   deactivate A

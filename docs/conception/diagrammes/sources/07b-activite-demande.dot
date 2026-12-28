@@ -1,0 +1,55 @@
+digraph ActiviteDemande {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=20, labelloc=t, newrank=true, nodesep=0.35, ranksep=0.40, pad=0.3,
+         label=<<B>VigieSOC — Diagramme d'activité : traitement d'une demande de modification (v1.3)</B>>];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded", width=2.5, penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=vee, arrowsize=0.8, color="#222222"];
+
+  subgraph cluster_dec { label=<<B>Déclarant</B>>; fontsize=13; style=solid; color="#555555";
+    debut [shape=circle, style=filled, fillcolor=black, label="", width=0.25, fixedsize=true];
+    ouvrir [label="Ouvrir son incident\net cliquer sur\n« Demander une modification »"];
+    saisir [label="Choisir le champ, écrire la\nnouvelle valeur et une justification"];
+    lire_refus [label="Lire le message d'erreur\n(motif du refus de la saisie)"];
+    fin0 [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.18, fixedsize=true];
+  }
+  subgraph cluster_sys { label=<<B>Système VigieSOC</B>>; fontsize=13; style=solid; color="#555555";
+    d_ctrl [shape=diamond, style=solid, label="Contrôles\nRG-10 à RG-13\nrespectés ?", width=1.6, height=1.1];
+    note_ctrl [shape=note, style=solid, fontsize=10, width=2.6,
+               label="Contrôles : incident déclaré par le\ndemandeur ; champ qu'il a fourni ;\nincident ni Clôturé ni Rejeté ;\naucune autre demande en attente."];
+    refuser_saisie [label="Refuser la saisie ;\njournaliser le refus"];
+    enregistrer [label="Enregistrer la demande (En attente) ;\njournaliser"];
+    notifier_dec [label="Notifier le décideur : analyste assigné,\nsinon un Responsable (aussi si l'analyste\nassigné est le demandeur, RG-12)"];
+    appliquer [label="Appliquer la nouvelle valeur ;\nancienne valeur → chronologie ;\njournaliser avant / après (ES-20)"];
+    d_impact [shape=diamond, style=solid, label="Réponse\nd'impact\nmodifiée ?", width=1.4, height=1.0];
+    recalculer [label="Recalculer la proposition (BF-27) :\nnouvelle proposition à valider"];
+    m_fin [shape=diamond, style=solid, label="", width=0.35, height=0.35, fixedsize=true];
+    enregistrer_refus [label="Enregistrer le refus et son motif ;\njournaliser"];
+    notifier_decl [label="Notifier le déclarant\n(décision et motif éventuel)"];
+    fin [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.18, fixedsize=true];
+  }
+  subgraph cluster_decid { label=<<B>Décideur (Analyste assigné ou Responsable SOC)</B>>; fontsize=13; style=solid; color="#555555";
+    examiner [label="Examiner la demande\n(valeur actuelle, nouvelle valeur,\njustification)"];
+    d_acc [shape=diamond, style=solid, label="Accepter ?", width=1.3, height=0.85];
+    motif [label="Rédiger le motif\ndu refus (obligatoire)"];
+    note_dec [shape=note, style=solid, fontsize=10, width=2.5,
+              label="Le décideur n'est jamais le\ndemandeur (RG-12). Tant que la\ndemande attend, l'incident ne peut\nêtre ni clôturé ni rejeté (RG-18)."];
+  }
+
+  debut -> ouvrir -> saisir -> d_ctrl;
+  d_ctrl -> refuser_saisie [xlabel="[non]"];
+  refuser_saisie -> lire_refus -> fin0;
+  d_ctrl -> enregistrer [xlabel="[oui]"];
+  enregistrer -> notifier_dec -> examiner -> d_acc;
+  d_acc -> appliquer [xlabel="[oui]"];
+  d_acc -> motif [xlabel="[non]"];
+  appliquer -> d_impact;
+  d_impact -> recalculer [xlabel="[oui]"];
+  d_impact -> m_fin [xlabel="[non]"];
+  recalculer -> m_fin;
+  motif -> enregistrer_refus -> m_fin;
+  m_fin -> notifier_decl -> fin;
+
+  note_ctrl -> d_ctrl [style=dashed, arrowhead=none];
+  note_dec -> examiner [style=dashed, arrowhead=none];
+  { rank=same; note_ctrl; d_ctrl; }
+  { rank=same; note_dec; examiner; }
+}

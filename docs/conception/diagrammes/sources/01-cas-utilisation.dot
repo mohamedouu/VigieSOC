@@ -1,66 +1,88 @@
 digraph CasUtilisation {
-  graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.25, ranksep=1.1, pad=0.3, newrank=true,
-         label=<<B>VigieSOC — Diagramme de cas d'utilisation</B>>];
+  graph [splines=line, outputorder=nodesfirst, pad=0.3, fontname="Helvetica"];
   node  [fontname="Helvetica", fontsize=12];
-  edge  [fontname="Helvetica", fontsize=10, arrowhead=none, color="#222222"];
-
-  // Acteurs (notation UML : rectangle stéréotypé «actor»)
-  node [shape=plain, fontsize=12];
-  UA [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Utilisateur<BR/>authentifié</TD></TR></TABLE>>];
-  DEC [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Déclarant</TD></TR></TABLE>>];
-  ANA [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Analyste SOC</TD></TR></TABLE>>];
-  RESP [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Responsable SOC</TD></TR></TABLE>>];
-  ADM [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Administrateur</TD></TR></TABLE>>];
-  AUD [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="54"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Auditeur</TD></TR></TABLE>>];
-  WAZ [label="«system»\nWazuh", shape=box, style=solid, margin="0.15,0.08"];
-
-  subgraph cluster_sys {
-    label=<<B>VigieSOC</B>>; labeljust=l; fontsize=14; penwidth=1.4; color="#222222";
-    node [shape=ellipse, style=solid, width=2.2];
-    uc_login   [label="Se connecter"];
-    uc_mfa     [label="Valider le code MFA"];
-    uc_enrol   [label="Enrôler la MFA"];
-    uc_logout  [label="Se déconnecter"];
-    uc_dash    [label="Consulter le\ntableau de bord"];
-    uc_decl    [label="Déclarer un incident"];
-    uc_cons    [label="Consulter un incident"];
-    uc_comm    [label="Commenter un incident"];
-    uc_qual    [label="Qualifier un incident"];
-    uc_assign  [label="Assigner un incident"];
-    uc_rej     [label="Rejeter un incident"];
-    uc_start   [label="Passer un incident\nen cours"];
-    uc_res     [label="Résoudre un incident"];
-    uc_esc     [label="Escalader un incident"];
-    uc_clot    [label="Clôturer un incident"];
-    uc_acc     [label="Vérifier l'accès\n(RBAC + ABAC)"];
-    uc_users   [label="Gérer les comptes\nutilisateurs"];
-    uc_roles   [label="Attribuer rôle\net habilitation"];
-    uc_journal [label="Consulter le\njournal d'audit"];
-    uc_integ   [label="Vérifier l'intégrité\ndu journal"];
-    uc_auto    [label="Créer un incident\nautomatiquement"];
-  }
-
-  // Généralisation (flèche à triangle creux vers l'acteur parent)
-  edge [arrowhead=onormal, arrowsize=1.2, style=solid];
-  DEC -> UA; ANA -> UA; RESP -> UA; ADM -> UA; AUD -> UA;
-
-  // Associations
-  edge [arrowhead=none, arrowsize=1, style=solid];
-  UA -> uc_login; UA -> uc_logout; UA -> uc_dash;
-  DEC -> uc_decl; DEC -> uc_cons; DEC -> uc_comm;
-  ANA -> uc_cons; ANA -> uc_comm; ANA -> uc_qual; ANA -> uc_start; ANA -> uc_res; ANA -> uc_esc;
-  RESP -> uc_cons; RESP -> uc_comm; RESP -> uc_qual; RESP -> uc_assign; RESP -> uc_rej; RESP -> uc_clot;
-  ADM -> uc_users; ADM -> uc_roles;
-  AUD -> uc_journal; AUD -> uc_integ;
-  WAZ -> uc_auto;
-
-  // «include» et «extend»
-  edge [style=dashed, arrowhead=vee, arrowsize=0.9];
-  uc_login -> uc_mfa  [label="«include»"];
-  uc_enrol -> uc_login [label="«extend»\n(premier accès)"];
-  uc_cons  -> uc_acc  [label="«include»"];
-  uc_res   -> uc_acc  [label="«include»"];
-  uc_clot  -> uc_acc  [label="«include»"];
-
-  { rank=same; DEC; ANA; RESP; ADM; AUD; WAZ; }
+  edge  [fontname="Helvetica", fontsize=10, color="#222222", arrowhead=none];
+  titre [shape=plaintext, fontsize=20, label=<<B>VigieSOC — Diagramme de cas d'utilisation (v1.3)</B>>, pos="940,1535!"];
+  systeme [shape=box, label="", penwidth=1.4, fixedsize=true, width=15.694, height=20.139, pos="935.0,765.0!"];
+  n_roles [shape=note, fontsize=10, margin="0.12,0.06", label="RG-15 à RG-17 : tout Analyste habilité ou le\nResponsable valide la qualification d'un\nincident Nouveau ; seul le Responsable classe\n« Secret » ; on n'assigne qu'un analyste dont\nl'habilitation ≥ classification. Le Responsable\nne traite pas lui-même les incidents.", pos="1180,370!"];
+  nomsys [shape=plaintext, fontsize=15, label=<<B>VigieSOC</B>>, pos="420,1472!"];
+  UA [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="48"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Utilisateur<BR/>authentifié</TD></TR></TABLE>>, pos="85,1370!"];
+  DEC [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="48"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Déclarant</TD></TR></TABLE>>, pos="250,1110!"];
+  ANA [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="48"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Analyste SOC</TD></TR></TABLE>>, pos="250,820!"];
+  RESP [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="48"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Responsable SOC</TD></TR></TABLE>>, pos="250,490!"];
+  ADM [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="48"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Administrateur</TD></TR></TABLE>>, pos="250,268!"];
+  AUD [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="48"><IMG SRC="stick.png" SCALE="TRUE"/></TD></TR><TR><TD>Auditeur</TD></TR></TABLE>>, pos="250,118!"];
+  WAZ [shape=box, margin="0.15,0.08", label="«system»\nWazuh\n(phase finale)", pos="1640,560!"];
+  uc_login [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Se connecter", pos="610,1430!"];
+  uc_logout [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Se déconnecter", pos="610,1366!"];
+  uc_dash [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Consulter le\ntableau de bord", pos="610,1302!"];
+  uc_mfa [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Valider le code MFA", pos="1020,1430!"];
+  uc_enrol [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Enrôler la MFA", pos="1020,1330!"];
+  uc_decl [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Déclarer un incident", pos="610,1200!"];
+  uc_dem [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Demander une\nmodification", pos="610,1072!"];
+  uc_cons [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Consulter un incident", pos="610,1136!"];
+  uc_comm [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Commenter un incident", pos="610,1008!"];
+  uc_start [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Passer un incident\nen cours", pos="610,944!"];
+  uc_res [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Résoudre un incident", pos="610,880!"];
+  uc_esc [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Escalader un incident", pos="610,816!"];
+  uc_trait [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Accepter ou refuser une\ndemande de modification", pos="610,752!"];
+  uc_qual [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Valider ou corriger la\nqualification proposée", pos="610,688!"];
+  uc_secret [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Classer un incident\n« Secret »", pos="610,594!"];
+  uc_assign [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Assigner un incident\nà un analyste habilité", pos="610,530!"];
+  uc_rej [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Rejeter un incident", pos="610,466!"];
+  uc_clot [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Clôturer un incident", pos="610,402!"];
+  uc_users [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Gérer les comptes\nutilisateurs", pos="610,300!"];
+  uc_roles [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Attribuer rôle\net habilitation", pos="610,236!"];
+  uc_journal [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Consulter le\njournal d'audit", pos="610,150!"];
+  uc_integ [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Vérifier l'intégrité\ndu journal", pos="610,86!"];
+  uc_prop [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Calculer la proposition\nde qualification", pos="1020,1200!"];
+  uc_hist [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Consulter l'historique\ndes demandes", pos="1020,1136!"];
+  uc_acc [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Vérifier l'accès\n(RBAC + ABAC)", pos="1020,700!"];
+  uc_auto [shape=ellipse, width=2.85, height=0.62, fixedsize=true, label="Créer un incident\nautomatiquement", pos="1320,560!"];
+  lbl_secret [shape=plaintext, fontsize=10, label="«extend»\n(RG-16 : Responsable seul)", pos="705,636!"];
+  n_prop [shape=note, fontsize=10, margin="0.12,0.06", label="BF-26, BF-27 : proposition fondée sur\nENISA, NIST SP 800-61 / CISA et\nMITRE ATT&CK ; recalculée quand la\nrécupérabilité est renseignée ou qu'une\ndemande acceptée change un impact.", pos="1320,1180!"];
+  n_dem [shape=note, fontsize=10, margin="0.12,0.06", label="RG-10 à RG-14, RG-18 : le Déclarant ne\nmodifie jamais directement son incident ;\nune seule demande en attente ; aucune sur\nun incident Clôturé ou Rejeté, et ni clôture\nni rejet tant qu'une demande attend.\nDécide : l'Analyste assigné, sinon un\nResponsable, jamais le demandeur.", pos="1180,230!"];
+  DEC -> UA [arrowhead=onormal, arrowsize=1.3];
+  ANA -> UA [arrowhead=onormal, arrowsize=1.3];
+  RESP -> UA [arrowhead=onormal, arrowsize=1.3];
+  ADM -> UA [arrowhead=onormal, arrowsize=1.3];
+  AUD -> UA [arrowhead=onormal, arrowsize=1.3];
+  UA -> uc_login [headport=w];
+  UA -> uc_logout [headport=w];
+  UA -> uc_dash [headport=w];
+  DEC -> uc_decl [headport=w];
+  DEC -> uc_dem [headport=w];
+  DEC -> uc_cons [headport=w];
+  DEC -> uc_comm [headport=w];
+  ANA -> uc_cons [headport=w];
+  ANA -> uc_comm [headport=w];
+  ANA -> uc_start [headport=w];
+  ANA -> uc_res [headport=w];
+  ANA -> uc_esc [headport=w];
+  ANA -> uc_trait [headport=w];
+  ANA -> uc_qual [headport=w];
+  RESP -> uc_cons [headport=w];
+  RESP -> uc_comm [headport=w];
+  RESP -> uc_trait [headport=w];
+  RESP -> uc_qual [headport=w];
+  RESP -> uc_secret [headport=w];
+  RESP -> uc_assign [headport=w];
+  RESP -> uc_rej [headport=w];
+  RESP -> uc_clot [headport=w];
+  ADM -> uc_users [headport=w];
+  ADM -> uc_roles [headport=w];
+  AUD -> uc_journal [headport=w];
+  AUD -> uc_integ [headport=w];
+  WAZ -> uc_auto [headport=e];
+  uc_login -> uc_mfa [style=dashed, arrowhead=vee, arrowsize=0.9, label="«include»", tailport=e];
+  uc_enrol -> uc_login [style=dashed, arrowhead=vee, arrowsize=0.9, label="«extend»\n(premier accès)"];
+  uc_decl -> uc_prop [style=dashed, arrowhead=vee, arrowsize=0.9, label="«include»", tailport=e];
+  uc_hist -> uc_cons [style=dashed, arrowhead=vee, arrowsize=0.9, label="«extend»\n(si des demandes existent)"];
+  uc_secret -> uc_qual [style=dashed, arrowhead=vee, arrowsize=0.9];
+  uc_cons -> uc_acc [style=dashed, arrowhead=vee, arrowsize=0.9, taillabel="«include»", labeldistance=6.5, labelangle=12, tailport=e];
+  uc_dem -> uc_acc [style=dashed, arrowhead=vee, arrowsize=0.9, taillabel="«include»", labeldistance=6.5, labelangle=12, tailport=e];
+  uc_res -> uc_acc [style=dashed, arrowhead=vee, arrowsize=0.9, taillabel="«include»", labeldistance=6.5, labelangle=12, tailport=e];
+  uc_trait -> uc_acc [style=dashed, arrowhead=vee, arrowsize=0.9, taillabel="«include»", labeldistance=6.5, labelangle=12, tailport=e];
+  uc_clot -> uc_acc [style=dashed, arrowhead=vee, arrowsize=0.9, taillabel="«include»", labeldistance=6.5, labelangle=12, tailport=e];
+  n_prop -> uc_prop [style=dashed];
 }

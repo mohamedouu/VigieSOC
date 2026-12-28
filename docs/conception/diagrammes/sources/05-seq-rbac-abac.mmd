@@ -1,5 +1,5 @@
 ---
-title: "VigieSOC — Séquence : résolution d'un incident avec contrôle d'accès RBAC + ABAC"
+title: "VigieSOC — Séquence : résolution d'un incident avec contrôle d'accès RBAC + ABAC, v1.3"
 ---
 sequenceDiagram
   autonumber
@@ -17,6 +17,7 @@ sequenceDiagram
   activate C
   C->>S: vérifier l'autorisation
   activate S
+  S->>S: A6 : session avec MFA validée
   S->>S: RBAC : hasAuthority('INCIDENT_RESOLVE')
   S->>P: ABAC : canResolve(utilisateur, id)
   activate P
@@ -25,7 +26,7 @@ sequenceDiagram
   P->>P: A1 : habilitation ≥ classification
   P->>P: A3 : analysteAssigne = utilisateur
   P->>P: A4 : statut = EN_COURS
-  note right of P: Règles ABAC issues des<br/>invariants Event-B (raffinement M2)
+  note right of P: Règles issues des invariants Event-B :<br/>A4 (M0), A3 (M1), A1 (M2)
   P-->>S: décision
   deactivate P
   alt accès refusé (RBAC ou ABAC)
@@ -34,7 +35,7 @@ sequenceDiagram
   else accès autorisé
     S->>SV: resoudre(id, compteRendu)
     activate SV
-    SV->>DB: statut := RESOLU, dateResolution
+    SV->>DB: statut := RESOLU, dateResolution, compteRendu
     SV->>DB: ajouter EvenementChronologie
     SV->>J: INCIDENT_RESOLU (hash chaîné SHA-256)
     SV-->>C: incident mis à jour

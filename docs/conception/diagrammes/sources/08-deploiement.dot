@@ -1,0 +1,36 @@
+digraph Deploiement {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, newrank=true, nodesep=0.5, ranksep=0.9, pad=0.3, compound=true,
+         label=<<B>VigieSOC — Diagramme de déploiement UML (environnement local de développement et de démonstration)</B>>];
+  node  [fontname="Helvetica", fontsize=11, shape=box3d, style=solid, margin="0.15,0.1"];
+  edge  [fontname="Helvetica", fontsize=10, arrowhead=vee, arrowsize=0.8, color="#222222"];
+
+  subgraph cluster_client {
+    label=<<FONT POINT-SIZE="10">«device»</FONT><BR/><B>Poste de l'utilisateur</B>>; fontsize=12; style=solid; color="#555555";
+    navigateur [label=<<FONT POINT-SIZE="10">«executionEnvironment»</FONT><BR/><B>Navigateur web</B><BR/><FONT POINT-SIZE="10">Déclarant, Analyste, Responsable,<BR/>Administrateur, Auditeur</FONT>>];
+  }
+
+  subgraph cluster_pc {
+    label=<<FONT POINT-SIZE="10">«device»</FONT><BR/><B>PC de développement (Windows 10, 16 Go de RAM)</B>>; fontsize=12; style=solid; color="#555555";
+    subgraph cluster_docker {
+      label=<<FONT POINT-SIZE="10">«executionEnvironment»</FONT><BR/><B>Docker Engine (Docker Desktop) — Docker Compose</B>>; fontsize=12; style=solid; color="#1f4e8c";
+      nginx [label=<<FONT POINT-SIZE="10">«container»</FONT><BR/><B>nginx-waf</B><BR/><FONT POINT-SIZE="10">«artifact» nginx.conf (TLS, en-têtes)<BR/>«artifact» ModSecurity + OWASP CRS<BR/>réseau : front — seul port publié : 443</FONT>>];
+      frontend [label=<<FONT POINT-SIZE="10">«container»</FONT><BR/><B>frontend</B><BR/><FONT POINT-SIZE="10">«artifact» application Next.js (TypeScript)<BR/>réseaux : front, back</FONT>>];
+      backend [label=<<FONT POINT-SIZE="10">«container»</FONT><BR/><B>backend</B><BR/><FONT POINT-SIZE="10">«artifact» vigiesoc-api.jar (Spring Boot)<BR/>Spring Security, IncidentAccessPolicy (PDP)<BR/>réseaux : front, back, data<BR/>(+ supervision en phase finale)</FONT>>];
+      postgres [label=<<FONT POINT-SIZE="10">«container»</FONT><BR/><B>postgres</B><BR/><FONT POINT-SIZE="10">«artifact» base vigiesoc : schéma app,<BR/>schéma audit (ajout seul)<BR/>«artifact» volume pgdata<BR/>réseau : data (interne, sans accès extérieur)</FONT>>];
+      wazuh [style=dashed, label=<<FONT POINT-SIZE="10">«container» — phase finale</FONT><BR/><B>wazuh</B><BR/><FONT POINT-SIZE="10">manager + agent<BR/>réseau : supervision</FONT>>];
+    }
+  }
+
+  note [shape=note, fontsize=10, margin="0.12,0.08", label="Réseaux Docker (segmentation, ES-16)\l• front : nginx-waf, frontend, backend\l• back : frontend, backend (appels API côté serveur)\l• data (internal) : backend, postgres\l• supervision (phase finale) : wazuh, backend\lConteneurs non-root ; secrets dans des variables\ld'environnement hors Git (.env, ES-11).\lLe rôle applicatif PostgreSQL n'a pas le droit\lde modifier ni de supprimer le schéma audit (ES-12).\l"];
+
+  navigateur -> nginx [label="«HTTPS»\nTLS 1.2+ (443)"];
+  nginx -> frontend [label="«HTTP» pages\n(réseau front)"];
+  nginx -> backend [label="«HTTP» /api\n(réseau front)"];
+  frontend -> backend [label="«HTTP» API\n(réseau back)"];
+  backend -> postgres [label="«JDBC»\n(réseau data)"];
+  wazuh -> backend [style=dashed, label="«HTTPS» webhook signé\nHMAC-SHA256 (supervision)"];
+
+  { rank=same; frontend; backend; }
+  { rank=same; postgres; wazuh; }
+  postgres -> note [style=invis];
+}

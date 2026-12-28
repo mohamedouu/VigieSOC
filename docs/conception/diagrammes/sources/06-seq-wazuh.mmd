@@ -1,5 +1,5 @@
 ---
-title: "VigieSOC — Séquence : création automatique d'un incident à partir d'une alerte Wazuh"
+title: "VigieSOC — Séquence : création automatique d'un incident à partir d'une alerte Wazuh (phase finale), v1.3"
 ---
 sequenceDiagram
   autonumber
@@ -8,13 +8,14 @@ sequenceDiagram
   participant AG as Agent Wazuh
   participant WM as Serveur Wazuh (manager)
   participant API as API VigieSOC (intégration)
+  participant Q as Moteur de pré-qualification
   participant DB as Base de données
   participant J as Journal d'audit
-  actor R as Responsable SOC
+  actor AN as Analystes SOC (tri)
 
   loop 47 tentatives en 12 min
     AT->>APP: POST /api/auth/login (mot de passe erroné)
-    APP->>APP: écrire LOGIN_ECHEC dans les journaux
+    APP->>APP: écrire LOGIN_ECHEC ou LOGIN_REFUSE_COMPTE_VERROUILLE
   end
   AG->>APP: lire les journaux
   AG-)WM: transmettre les événements
@@ -26,10 +27,12 @@ sequenceDiagram
     API->>J: WEBHOOK_REFUSE
     API-->>WM: 401
   else signature valide
-    API->>DB: créer incident (NOUVEAU, CONFIDENTIEL, T1110 Brute Force)
-    API->>DB: ajouter EvenementChronologie « créé par Wazuh »
+    API->>DB: créer l'incident (source WAZUH, sans déclarant, NOUVEAU, CONFIDENTIEL)
+    API->>Q: calculer la proposition
+    Q-->>API: catégorie INTRUSION_ATTEMPTS, technique T1110, impacts à renseigner par l'Analyste
+    API->>DB: enregistrer la proposition et l'EvenementChronologie « créé par Wazuh »
     API->>J: INCIDENT_CREE_AUTO
     API-->>WM: 201 Created
-    API-)R: notification : nouvel incident à qualifier
+    API-)AN: notification : nouvel incident à trier
   end
   deactivate API
