@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<org.eventb.core.machineFile org.eventb.core.comment="M0 : cycle de vie d'un incident (RG-01, RG-02, RG-03)" org.eventb.core.configuration="org.eventb.core.fwd" version="5">
+<org.eventb.core.seesContext name="_v015" org.eventb.core.target="C0"/>
+<org.eventb.core.variable name="_v016" org.eventb.core.comment="Les incidents déclarés" org.eventb.core.identifier="incidents"/>
+<org.eventb.core.variable name="_v017" org.eventb.core.comment="Le statut actuel de chaque incident" org.eventb.core.identifier="statut"/>
+<org.eventb.core.variable name="_v018" org.eventb.core.comment="L'analyste responsable (0 ou 1 par incident)" org.eventb.core.identifier="analyste"/>
+<org.eventb.core.variable name="_v019" org.eventb.core.comment="Le dernier statut quitté : sert à prouver RG-01 et RG-03" org.eventb.core.identifier="precedent"/>
+<org.eventb.core.invariant name="_v020" org.eventb.core.comment="" org.eventb.core.label="inv1" org.eventb.core.predicate="incidents ⊆ INCIDENTS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v021" org.eventb.core.comment="Chaque incident a exactement un statut" org.eventb.core.label="inv2" org.eventb.core.predicate="statut ∈ incidents → STATUTS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v022" org.eventb.core.comment="Au plus un analyste par incident" org.eventb.core.label="inv3" org.eventb.core.predicate="analyste ∈ incidents ⇸ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v023" org.eventb.core.comment="" org.eventb.core.label="inv4" org.eventb.core.predicate="precedent ∈ incidents ⇸ STATUTS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v024" org.eventb.core.comment="RG-02 : Assigné ou En cours =&gt; un analyste responsable" org.eventb.core.label="RG02" org.eventb.core.predicate="∀i· i ∈ incidents ∧ statut(i) ∈ {ASSIGNE, EN_COURS} ⇒ i ∈ dom(analyste)" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v025" org.eventb.core.comment="Pas d'analyste avant l'affectation" org.eventb.core.label="inv5" org.eventb.core.predicate="∀i· i ∈ dom(analyste) ⇒ statut(i) ∉ {NOUVEAU, QUALIFIE, REJETE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v026" org.eventb.core.comment="RG-01 : le dernier changement de statut était autorisé" org.eventb.core.label="RG01a" org.eventb.core.predicate="∀i· i ∈ dom(precedent) ⇒ precedent(i) ↦ statut(i) ∈ TRANSITIONS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v027" org.eventb.core.comment="RG-01 : un incident commence toujours à Nouveau" org.eventb.core.label="RG01b" org.eventb.core.predicate="∀i· i ∈ incidents ∧ i ∉ dom(precedent) ⇒ statut(i) = NOUVEAU" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v028" org.eventb.core.comment="RG-03 : on ne quitte jamais Clôturé ni Rejeté" org.eventb.core.label="RG03" org.eventb.core.predicate="∀i· i ∈ dom(precedent) ⇒ precedent(i) ∉ {CLOTURE, REJETE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.event name="_v029" org.eventb.core.comment="Au départ : aucun incident" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="INITIALISATION">
+<org.eventb.core.action name="_v030" org.eventb.core.assignment="incidents ≔ ∅" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v031" org.eventb.core.assignment="statut ≔ ∅" org.eventb.core.label="act2"/>
+<org.eventb.core.action name="_v032" org.eventb.core.assignment="analyste ≔ ∅" org.eventb.core.label="act3"/>
+<org.eventb.core.action name="_v033" org.eventb.core.assignment="precedent ≔ ∅" org.eventb.core.label="act4"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v034" org.eventb.core.comment="Un nouvel incident commence à Nouveau" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="declarer">
+<org.eventb.core.parameter name="_v035" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v036" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ INCIDENTS" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v037" org.eventb.core.label="grd2" org.eventb.core.predicate="i ∉ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v038" org.eventb.core.assignment="incidents ≔ incidents ∪ {i}" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v039" org.eventb.core.assignment="statut(i) ≔ NOUVEAU" org.eventb.core.label="act2"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v040" org.eventb.core.comment="Nouveau -&gt; Qualifié" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="qualifier">
+<org.eventb.core.parameter name="_v041" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v042" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v043" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = NOUVEAU" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v044" org.eventb.core.assignment="precedent(i) ≔ statut(i)" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v045" org.eventb.core.assignment="statut(i) ≔ QUALIFIE" org.eventb.core.label="act2"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v046" org.eventb.core.comment="Qualifié -&gt; Assigné, avec un analyste" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="assigner">
+<org.eventb.core.parameter name="_v047" org.eventb.core.identifier="i"/>
+<org.eventb.core.parameter name="_v048" org.eventb.core.identifier="a"/>
+<org.eventb.core.guard name="_v049" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v050" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = QUALIFIE" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v051" org.eventb.core.label="grd3" org.eventb.core.predicate="a ∈ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v052" org.eventb.core.assignment="precedent(i) ≔ statut(i)" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v053" org.eventb.core.assignment="statut(i) ≔ ASSIGNE" org.eventb.core.label="act2"/>
+<org.eventb.core.action name="_v054" org.eventb.core.assignment="analyste(i) ≔ a" org.eventb.core.label="act3"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v055" org.eventb.core.comment="Changer d'analyste ; le statut ne change pas" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="reassigner">
+<org.eventb.core.parameter name="_v056" org.eventb.core.identifier="i"/>
+<org.eventb.core.parameter name="_v057" org.eventb.core.identifier="a"/>
+<org.eventb.core.guard name="_v058" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v059" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) ∈ {ASSIGNE, EN_COURS}" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v060" org.eventb.core.label="grd3" org.eventb.core.predicate="a ∈ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v061" org.eventb.core.label="grd4" org.eventb.core.predicate="a ≠ analyste(i)" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v062" org.eventb.core.assignment="analyste(i) ≔ a" org.eventb.core.label="act1"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v063" org.eventb.core.comment="Assigné -&gt; En cours" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="demarrer">
+<org.eventb.core.parameter name="_v064" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v065" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v066" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = ASSIGNE" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v067" org.eventb.core.assignment="precedent(i) ≔ statut(i)" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v068" org.eventb.core.assignment="statut(i) ≔ EN_COURS" org.eventb.core.label="act2"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v069" org.eventb.core.comment="Prévenir le Responsable ; rien ne change dans M0" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="escalader">
+<org.eventb.core.parameter name="_v070" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v071" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v072" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = EN_COURS" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v073" org.eventb.core.comment="En cours -&gt; Résolu" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="resoudre">
+<org.eventb.core.parameter name="_v074" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v075" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v076" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = EN_COURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v077" org.eventb.core.assignment="precedent(i) ≔ statut(i)" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v078" org.eventb.core.assignment="statut(i) ≔ RESOLU" org.eventb.core.label="act2"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v079" org.eventb.core.comment="Qualifié -&gt; Rejeté (faux positif)" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="rejeter">
+<org.eventb.core.parameter name="_v080" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v081" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v082" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = QUALIFIE" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v083" org.eventb.core.assignment="precedent(i) ≔ statut(i)" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v084" org.eventb.core.assignment="statut(i) ≔ REJETE" org.eventb.core.label="act2"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v085" org.eventb.core.comment="Résolu -&gt; Clôturé" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="cloturer">
+<org.eventb.core.parameter name="_v086" org.eventb.core.identifier="i"/>
+<org.eventb.core.guard name="_v087" org.eventb.core.label="grd1" org.eventb.core.predicate="i ∈ incidents" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v088" org.eventb.core.label="grd2" org.eventb.core.predicate="statut(i) = RESOLU" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v089" org.eventb.core.assignment="precedent(i) ≔ statut(i)" org.eventb.core.label="act1"/>
+<org.eventb.core.action name="_v090" org.eventb.core.assignment="statut(i) ≔ CLOTURE" org.eventb.core.label="act2"/>
+</org.eventb.core.event>
+</org.eventb.core.machineFile>

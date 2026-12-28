@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<org.eventb.core.contextFile org.eventb.core.comment="Contexte : ce qui ne change jamais (statuts et transitions du cycle de vie)" org.eventb.core.configuration="org.eventb.core.fwd" version="3">
+<org.eventb.core.carrierSet name="_v001" org.eventb.core.comment="Les 7 statuts possibles" org.eventb.core.identifier="STATUTS"/>
+<org.eventb.core.carrierSet name="_v002" org.eventb.core.comment="Tous les incidents possibles" org.eventb.core.identifier="INCIDENTS"/>
+<org.eventb.core.carrierSet name="_v003" org.eventb.core.comment="Tous les utilisateurs possibles" org.eventb.core.identifier="UTILISATEURS"/>
+<org.eventb.core.constant name="_v004" org.eventb.core.identifier="NOUVEAU"/>
+<org.eventb.core.constant name="_v005" org.eventb.core.identifier="QUALIFIE"/>
+<org.eventb.core.constant name="_v006" org.eventb.core.identifier="ASSIGNE"/>
+<org.eventb.core.constant name="_v007" org.eventb.core.identifier="EN_COURS"/>
+<org.eventb.core.constant name="_v008" org.eventb.core.identifier="RESOLU"/>
+<org.eventb.core.constant name="_v009" org.eventb.core.identifier="CLOTURE"/>
+<org.eventb.core.constant name="_v010" org.eventb.core.identifier="REJETE"/>
+<org.eventb.core.constant name="_v011" org.eventb.core.comment="Les changements de statut autorisés" org.eventb.core.identifier="TRANSITIONS"/>
+<org.eventb.core.axiom name="_v012" org.eventb.core.comment="Exactement 7 statuts, tous différents" org.eventb.core.label="axm1" org.eventb.core.predicate="partition(STATUTS, {NOUVEAU}, {QUALIFIE}, {ASSIGNE}, {EN_COURS}, {RESOLU}, {CLOTURE}, {REJETE})" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v013" org.eventb.core.comment="RG-01 : les 6 transitions autorisées, aucune autre" org.eventb.core.label="axm2" org.eventb.core.predicate="TRANSITIONS = {NOUVEAU ↦ QUALIFIE, QUALIFIE ↦ ASSIGNE, QUALIFIE ↦ REJETE, ASSIGNE ↦ EN_COURS, EN_COURS ↦ RESOLU, RESOLU ↦ CLOTURE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v014" org.eventb.core.comment="Aucune transition ne part de Clôturé ni de Rejeté (prouvé, pas supposé)" org.eventb.core.label="thm1" org.eventb.core.predicate="{CLOTURE, REJETE} ∩ dom(TRANSITIONS) = ∅" org.eventb.core.theorem="true"/>
+</org.eventb.core.contextFile>
