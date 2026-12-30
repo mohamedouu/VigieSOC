@@ -1,6 +1,7 @@
 # CAHIER DES CHARGES — VigieSOC
 
-> Phase 1. Version 1.3 — 12 décembre 2026 (revue de cohérence : qualification par l'Analyste ou le Responsable, affectation selon l'habilitation (RG-17), pas de clôture ni de rejet avec une demande en attente (RG-18), incidents « Secret » traités par un Analyste habilité, nature déclarée conservée, références OWASP ASVS 5.0 et Top 10:2025, découpage Event-B unique).
+> Phase 1. Version 1.4 — 30 décembre 2026 (oublis trouvés par le modèle Event-B : RG-07 étendue à celui qui a résolu l'incident ; RG-19 sur le changement de rôle ou d'habilitation ; répartition précise des règles entre preuve et tests).
+> Version 1.3 — 12 décembre 2026 (revue de cohérence : qualification par l'Analyste ou le Responsable, affectation selon l'habilitation (RG-17), pas de clôture ni de rejet avec une demande en attente (RG-18), incidents « Secret » traités par un Analyste habilité, nature déclarée conservée, références OWASP ASVS 5.0 et Top 10:2025, découpage Event-B unique).
 > Version 1.2 — 12 décembre 2026 (retours de l'encadrante : demande de modification, pré-qualification fondée sur des normes internationales, état de l'art, report de DevSecOps et de Wazuh en phase finale).
 > Version 1.1 — 29 novembre 2026 (correction des règles RG-04 et RG-05).
 > Projet M18 « Projet de Développement de Systèmes Sécurisés », Master 2I2S, Université Mohammed V de Rabat.
@@ -155,7 +156,7 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | RG-04 | Un utilisateur n'accède à un incident que si son habilitation ≥ la classification de l'incident (seule exception : RG-05). |
 | RG-05 | Un Déclarant n'accède qu'aux incidents qu'il a déclarés. Pour ses propres incidents, il peut toujours consulter le statut et les informations qu'il a lui-même fournies, quelle que soit la classification ; les éléments ajoutés par le SOC (qualification, indicateurs, analyse, commentaires des analystes) restent soumis à RG-04. |
 | RG-06 | Un Analyste ne passe en cours, ne résout, n'escalade et ne traite les demandes de modification que pour les incidents qui lui sont assignés. Exception : tout Analyste dont l'habilitation est suffisante peut qualifier un incident « Nouveau » (tri, RG-15). |
-| RG-07 | Un Responsable ne clôture pas un incident qu'il a lui-même déclaré. |
+| RG-07 | Un Responsable ne clôture pas un incident qu'il a lui-même déclaré, ni un incident qu'il a lui-même résolu (cas d'un Analyste promu Responsable). |
 | RG-08 | Un Administrateur ne modifie ni son propre rôle ni sa propre habilitation. |
 | RG-09 | Un incident non encore qualifié est traité comme « Confidentiel » par défaut. |
 | RG-10 | Le Déclarant ne modifie jamais directement un incident : toute correction passe par une demande de modification. |
@@ -167,11 +168,14 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | RG-16 | La classification SECRET n'est jamais proposée automatiquement : seul le Responsable SOC peut classer un incident « Secret ». |
 | RG-17 | Un incident n'est assigné qu'à un Analyste dont l'habilitation est ≥ à sa classification. Si un incident assigné est reclassé au-dessus de l'habilitation de son analyste, il est réassigné dans la même action. |
 | RG-18 | Un incident ne peut être ni clôturé ni rejeté tant qu'une demande de modification est en attente. |
+| RG-19 | Le rôle d'un Analyste n'est pas modifié tant qu'il a un incident « Assigné » ou « En cours » ; son habilitation n'est pas abaissée sous la classification d'un de ces incidents. Il faut d'abord réassigner ces incidents. |
 
-Ces règles sont les **invariants et les gardes** du modèle Event-B :
+Les règles critiques sont les **invariants et les gardes** du modèle Event-B :
 - **M0** (machine abstraite, cycle de vie) : RG-01, RG-02, RG-03 ;
-- **M1** (1er raffinement : rôles, permissions, affectation, séparation des tâches) : RG-06, RG-07, RG-08 ;
-- **M2** (2e raffinement : habilitations, classification, propriété, demandes de modification, qualification) : RG-04, RG-05, RG-09 à RG-18.
+- **M1** (1er raffinement : rôles, permissions, affectation, séparation des tâches) : RG-06, RG-07, RG-08, RG-19 (rôle) ;
+- **M2** (2e et dernier raffinement : habilitations, classification, propriété, demandes de modification) : RG-04, RG-05, RG-09 à RG-13, RG-16 à RG-18, RG-19 (habilitation).
+
+Un **invariant** est prouvé vrai dans tous les états (RG-01, RG-02, RG-03, RG-06, RG-07, RG-08, RG-09, RG-13, RG-17, RG-18). Une **garde** rend l'action impossible si la condition est fausse (RG-04, RG-05, RG-10, RG-11, RG-12, RG-16, RG-19). RG-14 (historique et motif) et RG-15 (justification d'une correction) ne sont pas modélisées : elles sont vérifiées par des tests.
 
 ## 5. Exigences non fonctionnelles
 
@@ -255,10 +259,10 @@ Deux versions de la plateforme, dans un environnement de test isolé :
 
 ## 10. Critères d'acceptation globaux
 - [ ] Tous les besoins de priorité M sont réalisés et testés.
-- [ ] Toutes les règles de gestion sont respectées par l'API (tests) et prouvées en Event-B.
+- [ ] Toutes les règles de gestion sont respectées par l'API (tests) ; les règles critiques sont prouvées en Event-B (§ 4.6).
 - [ ] Les 3 scénarios prioritaires (S1, S2, S3) sont démontrés Avant / Après / Validation.
 - [ ] Chaque règle de pré-qualification (G1–G7, C1–C4) est couverte par un test.
-- [ ] Chaque règle de gestion (RG-01 à RG-18) est couverte par un test qui l'accepte et un test qui la refuse.
+- [ ] Chaque règle de gestion (RG-01 à RG-19) est couverte par un test qui l'accepte et un test qui la refuse.
 - [ ] L'application se lance en suivant le README.
 - [ ] Chaque choix technologique a sa fiche ADR.
 - [ ] Phase finale (si réalisée) : le pipeline bloque une vulnérabilité critique.

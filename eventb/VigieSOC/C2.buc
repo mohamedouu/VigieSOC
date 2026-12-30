@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<org.eventb.core.contextFile org.eventb.core.comment="Niveaux d'habilitation et de classification" org.eventb.core.configuration="org.eventb.core.fwd" version="3">
+<org.eventb.core.extendsContext name="_v001" org.eventb.core.target="C1"/>
+<org.eventb.core.constant name="_v002" org.eventb.core.comment="" org.eventb.core.identifier="PUBLIC"/>
+<org.eventb.core.constant name="_v003" org.eventb.core.comment="" org.eventb.core.identifier="INTERNE"/>
+<org.eventb.core.constant name="_v004" org.eventb.core.comment="" org.eventb.core.identifier="CONFIDENTIEL"/>
+<org.eventb.core.constant name="_v005" org.eventb.core.comment="" org.eventb.core.identifier="SECRET"/>
+<org.eventb.core.constant name="_v006" org.eventb.core.comment="Les 4 niveaux, du plus bas au plus haut" org.eventb.core.identifier="NIVEAUX"/>
+<org.eventb.core.constant name="_v007" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_READ" org.eventb.core.identifier="PEUT_CONSULTER"/>
+<org.eventb.core.constant name="_v008" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_CLASSIFY_SECRET" org.eventb.core.identifier="PEUT_CLASSER_SECRET"/>
+<org.eventb.core.axiom name="_v009" org.eventb.core.comment="" org.eventb.core.label="axm2_1" org.eventb.core.predicate="PUBLIC = 0" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v010" org.eventb.core.comment="" org.eventb.core.label="axm2_2" org.eventb.core.predicate="INTERNE = 1" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v011" org.eventb.core.comment="" org.eventb.core.label="axm2_3" org.eventb.core.predicate="CONFIDENTIEL = 2" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v012" org.eventb.core.comment="" org.eventb.core.label="axm2_4" org.eventb.core.predicate="SECRET = 3" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v013" org.eventb.core.comment="Public &lt; Interne &lt; Confidentiel &lt; Secret" org.eventb.core.label="axm2_5" org.eventb.core.predicate="NIVEAUX = 0‥3" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v014" org.eventb.core.comment="Ni l'Administrateur, ni l'Auditeur (ES-18)" org.eventb.core.label="axm2_6" org.eventb.core.predicate="PEUT_CONSULTER = {ROLE_DECLARANT, ROLE_ANALYSTE, ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v015" org.eventb.core.comment="RG-16" org.eventb.core.label="axm2_7" org.eventb.core.predicate="PEUT_CLASSER_SECRET = {ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+</org.eventb.core.contextFile>

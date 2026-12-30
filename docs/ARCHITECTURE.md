@@ -40,7 +40,7 @@ Diagramme de déploiement UML : `docs/conception/diagrammes/08-deploiement.png` 
 |---|---|---|
 | `auth` | comptes, Argon2id, verrouillage, MFA TOTP, sessions | BF-01 à BF-05, ES-01 à ES-04, ES-19 |
 | `incident` | modèle, cycle de vie, commentaires, chronologie | BF-06 à BF-16, RG-01 à RG-03 |
-| `access` | `IncidentAccessPolicy` (ABAC, règles A1 à A8), permissions (RBAC) | ES-05, ES-18, RG-04 à RG-08, RG-17 |
+| `access` | `IncidentAccessPolicy` (ABAC, règles A1 à A8), permissions (RBAC) | ES-05, ES-18, RG-04 à RG-08, RG-17, RG-19 |
 | `qualification` | règles G1–G7 et C1–C4, propositions | BF-26, BF-27, RG-15, RG-16 |
 | `modification` | demandes de modification | BF-23 à BF-25, RG-10 à RG-14, RG-18 |
 | `audit` | journal chaîné, vérification d'intégrité | BF-20, BF-21, ES-12, ES-20 |

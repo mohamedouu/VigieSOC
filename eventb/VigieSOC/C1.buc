@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<org.eventb.core.contextFile org.eventb.core.comment="Rôles et permissions (RBAC)" org.eventb.core.configuration="org.eventb.core.fwd" version="3">
+<org.eventb.core.extendsContext name="_v001" org.eventb.core.target="C0"/>
+<org.eventb.core.carrierSet name="_v002" org.eventb.core.comment="Les 5 rôles" org.eventb.core.identifier="ROLES"/>
+<org.eventb.core.constant name="_v003" org.eventb.core.identifier="ROLE_DECLARANT"/>
+<org.eventb.core.constant name="_v004" org.eventb.core.identifier="ROLE_ANALYSTE"/>
+<org.eventb.core.constant name="_v005" org.eventb.core.identifier="ROLE_RESPONSABLE"/>
+<org.eventb.core.constant name="_v006" org.eventb.core.identifier="ROLE_ADMINISTRATEUR"/>
+<org.eventb.core.constant name="_v007" org.eventb.core.identifier="ROLE_AUDITEUR"/>
+<org.eventb.core.constant name="_v008" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_CREATE" org.eventb.core.identifier="PEUT_DECLARER"/>
+<org.eventb.core.constant name="_v009" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_QUALIFY" org.eventb.core.identifier="PEUT_QUALIFIER"/>
+<org.eventb.core.constant name="_v010" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_ASSIGN" org.eventb.core.identifier="PEUT_ASSIGNER"/>
+<org.eventb.core.constant name="_v011" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_START, INCIDENT_RESOLVE, INCIDENT_ESCALATE" org.eventb.core.identifier="PEUT_TRAITER"/>
+<org.eventb.core.constant name="_v012" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_REJECT" org.eventb.core.identifier="PEUT_REJETER"/>
+<org.eventb.core.constant name="_v013" org.eventb.core.comment="Rôles qui ont la permission INCIDENT_CLOSE" org.eventb.core.identifier="PEUT_CLOTURER"/>
+<org.eventb.core.constant name="_v014" org.eventb.core.comment="Rôles qui ont la permission USER_MANAGE" org.eventb.core.identifier="PEUT_GERER_COMPTES"/>
+<org.eventb.core.constant name="_v015" org.eventb.core.comment="Le premier administrateur, créé au premier lancement (ES-19)" org.eventb.core.identifier="premier_admin"/>
+<org.eventb.core.axiom name="_v016" org.eventb.core.comment="Exactement 5 rôles, tous différents" org.eventb.core.label="axm1_1" org.eventb.core.predicate="partition(ROLES, {ROLE_DECLARANT}, {ROLE_ANALYSTE}, {ROLE_RESPONSABLE}, {ROLE_ADMINISTRATEUR}, {ROLE_AUDITEUR})" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v017" org.eventb.core.comment="INCIDENT_CREATE" org.eventb.core.label="axm1_2" org.eventb.core.predicate="PEUT_DECLARER = {ROLE_DECLARANT, ROLE_ANALYSTE, ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v018" org.eventb.core.comment="INCIDENT_QUALIFY" org.eventb.core.label="axm1_3" org.eventb.core.predicate="PEUT_QUALIFIER = {ROLE_ANALYSTE, ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v019" org.eventb.core.comment="INCIDENT_ASSIGN" org.eventb.core.label="axm1_4" org.eventb.core.predicate="PEUT_ASSIGNER = {ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v020" org.eventb.core.comment="INCIDENT_START, INCIDENT_RESOLVE, INCIDENT_ESCALATE" org.eventb.core.label="axm1_5" org.eventb.core.predicate="PEUT_TRAITER = {ROLE_ANALYSTE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v021" org.eventb.core.comment="INCIDENT_REJECT" org.eventb.core.label="axm1_6" org.eventb.core.predicate="PEUT_REJETER = {ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v022" org.eventb.core.comment="INCIDENT_CLOSE" org.eventb.core.label="axm1_7" org.eventb.core.predicate="PEUT_CLOTURER = {ROLE_RESPONSABLE}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v023" org.eventb.core.comment="USER_MANAGE" org.eventb.core.label="axm1_8" org.eventb.core.predicate="PEUT_GERER_COMPTES = {ROLE_ADMINISTRATEUR}" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v024" org.eventb.core.comment="ES-19" org.eventb.core.label="axm1_9" org.eventb.core.predicate="premier_admin ∈ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.axiom name="_v025" org.eventb.core.comment="ES-18 : aucun rôle ne peut à la fois traiter et clôturer (prouvé)" org.eventb.core.label="thm1_1" org.eventb.core.predicate="PEUT_TRAITER ∩ PEUT_CLOTURER = ∅" org.eventb.core.theorem="true"/>
+<org.eventb.core.axiom name="_v026" org.eventb.core.comment="ES-18 : l'Administrateur n'a aucune permission sur les incidents (prouvé)" org.eventb.core.label="thm1_2" org.eventb.core.predicate="ROLE_ADMINISTRATEUR ∉ PEUT_DECLARER ∪ PEUT_QUALIFIER ∪ PEUT_ASSIGNER ∪ PEUT_TRAITER ∪ PEUT_REJETER ∪ PEUT_CLOTURER" org.eventb.core.theorem="true"/>
+</org.eventb.core.contextFile>

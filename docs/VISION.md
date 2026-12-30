@@ -1,6 +1,6 @@
 # VISION — VigieSOC
 
-> Version 2 — 12 décembre 2026 (alignée sur le cahier des charges v1.3). Version 1 — 10 novembre 2026.
+> Version 2.1 — 30 décembre 2026 (alignée sur le cahier des charges v1.4). Version 2 — 12 décembre 2026. Version 1 — 10 novembre 2026.
 
 ## 1. Le besoin
 Dans beaucoup d'organisations, les incidents de cybersécurité (compte compromis, poste infecté, fuite de données) sont suivis par e-mail ou dans des tableurs : pas de traçabilité, pas de contrôle d'accès fin, et des informations très sensibles exposées.
@@ -23,7 +23,7 @@ Dans beaucoup d'organisations, les incidents de cybersécurité (compte compromi
 ## 3. Critères de réussite
 - Les 3 scénarios prioritaires (S1, S2, S3) sont démontrés sur **v0-vulnerable**, corrigés sur **v1-secure**, et validés par des tests chiffrés ; S4 et S5 ensuite.
 - Le modèle Event-B (M0 → M1 → M2) est entièrement prouvé sous Rodin et relié au code et aux tests.
-- Chaque règle de gestion (RG-01 à RG-18) et chaque règle de pré-qualification (G1–G7, C1–C4) est couverte par des tests.
+- Chaque règle de gestion (RG-01 à RG-19) et chaque règle de pré-qualification (G1–G7, C1–C4) est couverte par des tests.
 - L'application se lance en local en suivant le README.
 - Phase finale, si le temps le permet : le pipeline CI/CD bloque une vulnérabilité critique (S6), puis Wazuh crée des incidents automatiquement.
 

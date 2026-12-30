@@ -1,6 +1,6 @@
 digraph Etats {
   graph [rankdir=LR, fontname="Helvetica", fontsize=20, labelloc=t, nodesep=0.9, ranksep=0.8, pad=0.3, newrank=true,
-         label=<<B>VigieSOC — Cycle de vie d'un incident (diagramme d'états-transitions, v1.3)</B>>];
+         label=<<B>VigieSOC — Cycle de vie d'un incident (diagramme d'états-transitions, v1.4)</B>>];
   node  [fontname="Helvetica", fontsize=13, shape=box, style="rounded", penwidth=1.3, height=0.55, width=1.3];
   edge  [fontname="Helvetica", fontsize=10, arrowhead=vee, arrowsize=0.8, color="#222222"];
 
@@ -37,7 +37,7 @@ digraph Etats {
   Qualifie -> Rejete [label="rejeter(motif)\n[Responsable ∧\naucune demande en attente]"];
   Assigne -> EnCours [label="démarrer\n[analyste assigné]"];
   EnCours -> Resolu [label="résoudre(compte rendu)\n[analyste assigné]"];
-  Resolu -> Cloture [label="clôturer\n[Responsable ≠ déclarant ∧\naucune demande en attente]"];
+  Resolu -> Cloture [label="clôturer\n[Responsable ≠ déclarant et ≠ celui\nqui a résolu (RG-07) ∧\naucune demande en attente]"];
   Cloture -> final;
   Rejete -> final;
 

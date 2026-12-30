@@ -1,6 +1,6 @@
 # Modèle de menaces STRIDE — VigieSOC
 
-> Version 1 — 28 décembre 2026. Aligné sur le cahier des charges v1.3, `CONTROLE-ACCES.md` v2 et `docs/ARCHITECTURE.md` v0.2.
+> Version 1 — 28 décembre 2026. Aligné sur le cahier des charges v1.4, `CONTROLE-ACCES.md` v2.1 et `docs/ARCHITECTURE.md` v0.2.
 > Ce document répond à la question : **d'où viennent nos exigences de sécurité ES-01 à ES-20 ?**
 
 ## 1. Pourquoi un modèle de menaces ?
@@ -117,7 +117,7 @@ P = probabilité, I = impact, R = risque (P × I) **avant** contre-mesure.
 | M21 | Un Administrateur augmente ses propres droits | P3 | 2 | 3 | **6** | RG-08, ES-18 | — | Voir M22 |
 | M22 | Un Administrateur crée un second compte « Analyste, Secret » pour lire les incidents | P3 | 1 | 3 | 3 | ES-18, journal d'audit lu par l'Auditeur | — | Voir point T2 (§ 7) |
 | M23 | Dépendance ou image Docker vulnérable qui donne le contrôle du conteneur | P1, P2, P3 | 2 | 3 | **6** | ES-16 (non-root, réseaux séparés) ; ES-17 en phase finale | S6 | Faille encore inconnue (zero-day) |
-| M24 | Valider son propre travail (clôturer son incident, accepter sa demande) | P3 | 2 | 2 | 4 | RG-07, RG-12, ES-18 | — | Entente entre deux personnes |
+| M24 | Valider son propre travail (clôturer un incident qu'on a déclaré ou résolu, accepter sa demande) | P3 | 2 | 2 | 4 | RG-07, RG-12, ES-18 | — | Entente entre deux personnes |
 
 ## 6. Traçabilité
 

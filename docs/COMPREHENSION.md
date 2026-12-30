@@ -1,6 +1,6 @@
 # COMPRÉHENSION DU SUJET — VigieSOC
 
-> Phase 0. Réponses aux questions du jury. Version 2 — 12 décembre 2026 (aligné sur le cahier des charges v1.3). Version 1 — 15 novembre 2026.
+> Phase 0. Réponses aux questions du jury. Version 2 — 12 décembre 2026 (aligné sur le cahier des charges v1.4). Version 1 — 15 novembre 2026.
 
 ## 1. Pourquoi avons-nous choisi ce sujet ?
 - **Il place la sécurité au cœur du système.** Une plateforme d'incidents contient des informations très sensibles : comptes compromis, adresses IP, preuves. Un attaquant qui y accède sait ce que l'organisation a détecté et ce qu'elle n'a pas vu. La sécurité n'y est donc pas un ajout, mais une condition d'existence.

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<org.eventb.core.machineFile org.eventb.core.comment="M1 : qui fait quoi (rôles, affectation, séparation des tâches : RG-06, RG-07, RG-08)" org.eventb.core.configuration="org.eventb.core.fwd" version="5">
+<org.eventb.core.refinesMachine name="_v001" org.eventb.core.target="M0"/>
+<org.eventb.core.seesContext name="_v002" org.eventb.core.target="C1"/>
+<org.eventb.core.variable name="_v003" org.eventb.core.comment="" org.eventb.core.identifier="incidents"/>
+<org.eventb.core.variable name="_v004" org.eventb.core.comment="" org.eventb.core.identifier="statut"/>
+<org.eventb.core.variable name="_v005" org.eventb.core.comment="" org.eventb.core.identifier="analyste"/>
+<org.eventb.core.variable name="_v006" org.eventb.core.comment="" org.eventb.core.identifier="precedent"/>
+<org.eventb.core.variable name="_v007" org.eventb.core.comment="Le rôle de chaque compte" org.eventb.core.identifier="role"/>
+<org.eventb.core.variable name="_v008" org.eventb.core.comment="Qui a déclaré l'incident (personne pour Wazuh)" org.eventb.core.identifier="declarant"/>
+<org.eventb.core.variable name="_v009" org.eventb.core.comment="Qui a résolu l'incident" org.eventb.core.identifier="resolu_par"/>
+<org.eventb.core.variable name="_v010" org.eventb.core.comment="Qui a clôturé l'incident" org.eventb.core.identifier="cloture_par"/>
+<org.eventb.core.variable name="_v011" org.eventb.core.comment="Qui a créé ou modifié ce compte en dernier" org.eventb.core.identifier="modifie_par"/>
+<org.eventb.core.invariant name="_v012" org.eventb.core.comment="Un compte a exactement un rôle" org.eventb.core.label="inv1_1" org.eventb.core.predicate="role ∈ UTILISATEURS ⇸ ROLES" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v013" org.eventb.core.comment="" org.eventb.core.label="inv1_2" org.eventb.core.predicate="declarant ∈ incidents ⇸ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v014" org.eventb.core.comment="" org.eventb.core.label="inv1_3" org.eventb.core.predicate="resolu_par ∈ incidents ⇸ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v015" org.eventb.core.comment="" org.eventb.core.label="inv1_4" org.eventb.core.predicate="cloture_par ∈ incidents ⇸ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v016" org.eventb.core.comment="" org.eventb.core.label="inv1_5" org.eventb.core.predicate="modifie_par ∈ UTILISATEURS ⇸ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v017" org.eventb.core.comment="RG-06 : le responsable d'un incident ouvert a toujours le droit de le traiter" org.eventb.core.label="RG06a" org.eventb.core.predicate="∀i· i ∈ incidents ∧ statut(i) ∈ {ASSIGNE, EN_COURS} ⇒ analyste(i) ∈ dom(role) ∧ role(analyste(i)) ∈ PEUT_TRAITER" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v018" org.eventb.core.comment="RG-06 : un incident est résolu par son analyste assigné, jamais par un autre" org.eventb.core.label="RG06b" org.eventb.core.predicate="∀i· i ∈ dom(resolu_par) ⇒ statut(i) ∈ {RESOLU, CLOTURE} ∧ i ∈ dom(analyste) ∧ resolu_par(i) = analyste(i)" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v019" org.eventb.core.comment="RG-07 : on ne clôture jamais un incident qu'on a déclaré" org.eventb.core.label="RG07" org.eventb.core.predicate="∀i· i ∈ dom(cloture_par) ⇒ statut(i) = CLOTURE ∧ (i ∈ dom(declarant) ⇒ cloture_par(i) ≠ declarant(i))" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v020" org.eventb.core.comment="ES-18 : on ne clôture jamais un incident qu'on a résolu" org.eventb.core.label="ES18" org.eventb.core.predicate="∀i· i ∈ dom(cloture_par) ⇒ statut(i) = CLOTURE ∧ (i ∈ dom(resolu_par) ⇒ cloture_par(i) ≠ resolu_par(i))" org.eventb.core.theorem="false"/>
+<org.eventb.core.invariant name="_v021" org.eventb.core.comment="RG-08 : personne ne modifie son propre compte" org.eventb.core.label="RG08" org.eventb.core.predicate="∀u· u ∈ dom(modifie_par) ⇒ modifie_par(u) ≠ u" org.eventb.core.theorem="false"/>
+<org.eventb.core.event name="_v022" org.eventb.core.comment="Au départ : un seul compte, le premier administrateur" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="INITIALISATION">
+<org.eventb.core.action name="_v023" org.eventb.core.assignment="role ≔ {premier_admin ↦ ROLE_ADMINISTRATEUR}" org.eventb.core.label="act11"/>
+<org.eventb.core.action name="_v024" org.eventb.core.assignment="declarant ≔ ∅" org.eventb.core.label="act12"/>
+<org.eventb.core.action name="_v025" org.eventb.core.assignment="resolu_par ≔ ∅" org.eventb.core.label="act13"/>
+<org.eventb.core.action name="_v026" org.eventb.core.assignment="cloture_par ≔ ∅" org.eventb.core.label="act14"/>
+<org.eventb.core.action name="_v027" org.eventb.core.assignment="modifie_par ≔ ∅" org.eventb.core.label="act15"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v028" org.eventb.core.comment="u déclare un incident" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="declarer">
+<org.eventb.core.refinesEvent name="_v029" org.eventb.core.target="declarer"/>
+<org.eventb.core.parameter name="_v030" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v031" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v032" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_DECLARER" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v033" org.eventb.core.assignment="declarant(i) ≔ u" org.eventb.core.label="act11"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v034" org.eventb.core.comment="Incident créé par une alerte Wazuh : aucun déclarant" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="declarer_wazuh">
+<org.eventb.core.refinesEvent name="_v035" org.eventb.core.target="declarer"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v036" org.eventb.core.comment="Tri : tout Analyste, ou le Responsable (RG-15)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="qualifier">
+<org.eventb.core.refinesEvent name="_v037" org.eventb.core.target="qualifier"/>
+<org.eventb.core.parameter name="_v038" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v039" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v040" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_QUALIFIER" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v041" org.eventb.core.comment="u (Responsable) assigne à a (Analyste)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="assigner">
+<org.eventb.core.refinesEvent name="_v042" org.eventb.core.target="assigner"/>
+<org.eventb.core.parameter name="_v043" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v044" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v045" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_ASSIGNER" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v046" org.eventb.core.label="grd13" org.eventb.core.predicate="a ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v047" org.eventb.core.label="grd14" org.eventb.core.predicate="role(a) ∈ PEUT_TRAITER" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v048" org.eventb.core.comment="u (Responsable) réassigne à a (Analyste)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="reassigner">
+<org.eventb.core.refinesEvent name="_v049" org.eventb.core.target="reassigner"/>
+<org.eventb.core.parameter name="_v050" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v051" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v052" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_ASSIGNER" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v053" org.eventb.core.label="grd13" org.eventb.core.predicate="a ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v054" org.eventb.core.label="grd14" org.eventb.core.predicate="role(a) ∈ PEUT_TRAITER" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v055" org.eventb.core.comment="Seul l'analyste assigné (RG-06)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="demarrer">
+<org.eventb.core.refinesEvent name="_v056" org.eventb.core.target="demarrer"/>
+<org.eventb.core.parameter name="_v057" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v058" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v059" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_TRAITER" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v060" org.eventb.core.label="grd13" org.eventb.core.predicate="i ∈ dom(analyste)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v061" org.eventb.core.label="grd14" org.eventb.core.predicate="u = analyste(i)" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v062" org.eventb.core.comment="Seul l'analyste assigné (RG-06)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="escalader">
+<org.eventb.core.refinesEvent name="_v063" org.eventb.core.target="escalader"/>
+<org.eventb.core.parameter name="_v064" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v065" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v066" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_TRAITER" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v067" org.eventb.core.label="grd13" org.eventb.core.predicate="i ∈ dom(analyste)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v068" org.eventb.core.label="grd14" org.eventb.core.predicate="u = analyste(i)" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v069" org.eventb.core.comment="Seul l'analyste assigné (RG-06)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="resoudre">
+<org.eventb.core.refinesEvent name="_v070" org.eventb.core.target="resoudre"/>
+<org.eventb.core.parameter name="_v071" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v072" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v073" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_TRAITER" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v074" org.eventb.core.label="grd13" org.eventb.core.predicate="i ∈ dom(analyste)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v075" org.eventb.core.label="grd14" org.eventb.core.predicate="u = analyste(i)" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v076" org.eventb.core.assignment="resolu_par(i) ≔ u" org.eventb.core.label="act11"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v077" org.eventb.core.comment="Le Responsable rejette" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="rejeter">
+<org.eventb.core.refinesEvent name="_v078" org.eventb.core.target="rejeter"/>
+<org.eventb.core.parameter name="_v079" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v080" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v081" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_REJETER" org.eventb.core.theorem="false"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v082" org.eventb.core.comment="Le Responsable clôture : ni son propre incident (RG-07), ni son propre travail (ES-18)" org.eventb.core.convergence="0" org.eventb.core.extended="true" org.eventb.core.label="cloturer">
+<org.eventb.core.refinesEvent name="_v083" org.eventb.core.target="cloturer"/>
+<org.eventb.core.parameter name="_v084" org.eventb.core.identifier="u"/>
+<org.eventb.core.guard name="_v085" org.eventb.core.label="grd11" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v086" org.eventb.core.label="grd12" org.eventb.core.predicate="role(u) ∈ PEUT_CLOTURER" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v087" org.eventb.core.label="grd13" org.eventb.core.predicate="i ∈ dom(declarant) ⇒ u ≠ declarant(i)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v088" org.eventb.core.label="grd14" org.eventb.core.predicate="i ∈ dom(resolu_par) ⇒ u ≠ resolu_par(i)" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v089" org.eventb.core.assignment="cloture_par(i) ≔ u" org.eventb.core.label="act11"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v090" org.eventb.core.comment="L'Administrateur adm crée le compte u" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="creer_compte">
+<org.eventb.core.parameter name="_v091" org.eventb.core.identifier="adm"/>
+<org.eventb.core.parameter name="_v092" org.eventb.core.identifier="u"/>
+<org.eventb.core.parameter name="_v093" org.eventb.core.identifier="r"/>
+<org.eventb.core.guard name="_v094" org.eventb.core.label="grd11" org.eventb.core.predicate="adm ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v095" org.eventb.core.label="grd12" org.eventb.core.predicate="role(adm) ∈ PEUT_GERER_COMPTES" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v096" org.eventb.core.label="grd13" org.eventb.core.predicate="u ∈ UTILISATEURS" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v097" org.eventb.core.label="grd14" org.eventb.core.predicate="u ∉ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v098" org.eventb.core.label="grd15" org.eventb.core.predicate="r ∈ ROLES" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v099" org.eventb.core.assignment="role(u) ≔ r" org.eventb.core.label="act11"/>
+<org.eventb.core.action name="_v100" org.eventb.core.assignment="modifie_par(u) ≔ adm" org.eventb.core.label="act12"/>
+</org.eventb.core.event>
+<org.eventb.core.event name="_v101" org.eventb.core.comment="L'Administrateur adm change le rôle de u, jamais le sien (RG-08)" org.eventb.core.convergence="0" org.eventb.core.extended="false" org.eventb.core.label="changer_role">
+<org.eventb.core.parameter name="_v102" org.eventb.core.identifier="adm"/>
+<org.eventb.core.parameter name="_v103" org.eventb.core.identifier="u"/>
+<org.eventb.core.parameter name="_v104" org.eventb.core.identifier="r"/>
+<org.eventb.core.guard name="_v105" org.eventb.core.label="grd11" org.eventb.core.predicate="adm ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v106" org.eventb.core.label="grd12" org.eventb.core.predicate="role(adm) ∈ PEUT_GERER_COMPTES" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v107" org.eventb.core.label="grd13" org.eventb.core.predicate="u ∈ dom(role)" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v108" org.eventb.core.label="grd14" org.eventb.core.predicate="u ≠ adm" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v109" org.eventb.core.label="grd15" org.eventb.core.predicate="r ∈ ROLES" org.eventb.core.theorem="false"/>
+<org.eventb.core.guard name="_v110" org.eventb.core.label="grd16" org.eventb.core.predicate="∀i· i ∈ incidents ∧ statut(i) ∈ {ASSIGNE, EN_COURS} ⇒ analyste(i) ≠ u" org.eventb.core.theorem="false"/>
+<org.eventb.core.action name="_v111" org.eventb.core.assignment="role(u) ≔ r" org.eventb.core.label="act11"/>
+<org.eventb.core.action name="_v112" org.eventb.core.assignment="modifie_par(u) ≔ adm" org.eventb.core.label="act12"/>
+</org.eventb.core.event>
+</org.eventb.core.machineFile>
