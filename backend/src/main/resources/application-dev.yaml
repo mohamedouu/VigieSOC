@@ -1,0 +1,6 @@
+# Développement en local : le contrat d'API est servi sur /v3/api-docs, à une personne connectée
+springdoc:
+  api-docs:
+    enabled: true
+  writer-with-default-pretty-printer: true
+  writer-with-order-by-keys: true

@@ -1,0 +1,9 @@
+# Développement en local : publie le backend sur 127.0.0.1 seulement (jamais 0.0.0.0).
+# docker compose -f compose.yaml -f compose.dev.yaml up --build
+services:
+  backend:
+    environment:
+      # Données de démonstration : SPRING_PROFILES_ACTIVE=dev,demo
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    ports:
+      - "127.0.0.1:8080:8080"

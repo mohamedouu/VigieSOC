@@ -1,0 +1,58 @@
+# VigieSOC : base de données et backend. Aucun port n'est publié par défaut.
+# Lancement en local : voir compose.dev.yaml et README.md
+name: vigiesoc
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: vigiesoc
+      POSTGRES_PASSWORD: ${VIGIESOC_DB_ADMIN_MOT_DE_PASSE:?variable absente, lancez scripts/initialiser-env.ps1}
+      VIGIESOC_DB_MIGRATION_MOT_DE_PASSE: ${VIGIESOC_DB_MIGRATION_MOT_DE_PASSE:?variable absente}
+      VIGIESOC_DB_APP_MOT_DE_PASSE: ${VIGIESOC_DB_APP_MOT_DE_PASSE:?variable absente}
+    volumes:
+      # PostgreSQL 18 : le volume se monte sur /var/lib/postgresql, pas sur /var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
+      - ./backend/base-de-donnees/01-comptes.sh:/docker-entrypoint-initdb.d/01-comptes.sh:ro
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # -h 127.0.0.1 : pendant l'initialisation, le serveur provisoire n'écoute pas sur le réseau
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "vigiesoc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      VIGIESOC_DB_URL: jdbc:postgresql://postgres:5432/vigiesoc
+      VIGIESOC_DB_MIGRATION_MOT_DE_PASSE: ${VIGIESOC_DB_MIGRATION_MOT_DE_PASSE:?variable absente}
+      VIGIESOC_DB_APP_MOT_DE_PASSE: ${VIGIESOC_DB_APP_MOT_DE_PASSE:?variable absente}
+      VIGIESOC_CLE_CHIFFREMENT: ${VIGIESOC_CLE_CHIFFREMENT:?variable absente}
+      VIGIESOC_ADMIN_IDENTIFIANT: ${VIGIESOC_ADMIN_IDENTIFIANT:-}
+      VIGIESOC_ADMIN_MOT_DE_PASSE_INITIAL: ${VIGIESOC_ADMIN_MOT_DE_PASSE_INITIAL:-}
+      VIGIESOC_DEMO_MOT_DE_PASSE: ${VIGIESOC_DEMO_MOT_DE_PASSE:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [front, back, data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+networks:
+  front:
+  back:
+  data:
+    internal: true
+
+volumes:
+  pgdata:
