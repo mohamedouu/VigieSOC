@@ -1,0 +1,2029 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "Session par cookie. Toute requête POST ou PATCH renvoie la valeur du cookie XSRF-TOKEN dans l'en-tête X-XSRF-TOKEN. Les erreurs suivent la RFC 9457 (application/problem+json) : 400 donnée invalide, 401 non connecté, 403 refusé, 404 introuvable ou interdit, 409 incompatible avec l'état actuel.",
+    "title" : "API VigieSOC",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/audit" : {
+      "get" : {
+        "operationId" : "lister_3",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "action",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LOGIN_SUCCES", "LOGIN_ECHEC", "LOGIN_REFUSE_COMPTE_VERROUILLE", "LOGIN_REFUSE_COMPTE_DESACTIVE", "COMPTE_VERROUILLE", "MOT_DE_PASSE_MODIFIE", "MFA_ACTIVEE", "MFA_ECHEC", "DECONNEXION", "COMPTE_CREE", "COMPTE_MODIFIE", "ROLE_MODIFIE", "HABILITATION_MODIFIEE", "COMPTE_DESACTIVE", "COMPTE_REACTIVE", "INCIDENT_DECLARE", "INCIDENT_LECTURE", "INCIDENT_ASSIGNE", "INCIDENT_REASSIGNE", "INCIDENT_DEMARRE", "INCIDENT_ESCALADE", "INCIDENT_RESOLU", "INCIDENT_REJETE", "INCIDENT_CLOTURE", "INCIDENT_RECLASSE", "COMMENTAIRE_AJOUTE", "INDICATEUR_AJOUTE", "PROPOSITION_RECALCULEE", "QUALIFICATION_VALIDEE", "QUALIFICATION_CORRIGEE", "MODIFICATION_DEMANDEE", "MODIFICATION_ACCEPTEE", "MODIFICATION_REFUSEE", "ACCES_REFUSE", "JOURNAL_VERIFIE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "resultat",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SUCCES", "REFUS", "ECHEC" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "acteur",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 1000000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageDtoEvenementAudit"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "audit-controller" ]
+      }
+    },
+    "/api/audit/verification" : {
+      "post" : {
+        "operationId" : "verifier",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationJournalDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "audit-controller" ]
+      }
+    },
+    "/api/auth/connexion" : {
+      "post" : {
+        "operationId" : "connexion",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConnexionRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtapeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/deconnexion" : {
+      "post" : {
+        "operationId" : "deconnexion",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/mfa/activation" : {
+      "post" : {
+        "operationId" : "activerMfa",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CodeRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/mfa/enrolement" : {
+      "post" : {
+        "operationId" : "enrolerMfa",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Enrolement"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/mfa/verification" : {
+      "post" : {
+        "operationId" : "verifierMfa",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CodeRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/moi" : {
+      "get" : {
+        "operationId" : "moi",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MoiDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/mot-de-passe" : {
+      "post" : {
+        "operationId" : "changerMotDePasse",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotDePasseRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtapeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/incidents" : {
+      "get" : {
+        "operationId" : "lister_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NOUVEAU", "QUALIFIE", "ASSIGNE", "EN_COURS", "RESOLU", "CLOTURE", "REJETE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "gravite",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CRITIQUE", "ELEVEE", "MOYENNE", "FAIBLE", "INFO" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "classification",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "categorie",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "assigneAMoi",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nonAssigne",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "declareParMoi",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recherche",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tri",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DERNIERE_ACTIVITE", "DATE_DECLARATION", "REFERENCE", "GRAVITE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "croissant",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 1000000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 15,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageDtoIncidentResumeDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeclarationRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentDeclareDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}" : {
+      "get" : {
+        "operationId" : "lire_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncidentDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/affectation" : {
+      "post" : {
+        "operationId" : "affecter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AffectationRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/analystes-possibles" : {
+      "get" : {
+        "operationId" : "analystesPossibles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AnalysteDto"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/cloture" : {
+      "post" : {
+        "operationId" : "cloturer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/commentaires" : {
+      "post" : {
+        "operationId" : "commenter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CommentaireRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/demandes" : {
+      "get" : {
+        "operationId" : "lister_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DemandeDto"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "demande-controller" ]
+      },
+      "post" : {
+        "operationId" : "demander",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DemandeRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "demande-controller" ]
+      }
+    },
+    "/api/incidents/{id}/demandes/{demandeId}/acceptation" : {
+      "post" : {
+        "operationId" : "accepter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "demandeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "demande-controller" ]
+      }
+    },
+    "/api/incidents/{id}/demandes/{demandeId}/refus" : {
+      "post" : {
+        "operationId" : "refuser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "demandeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefusRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "demande-controller" ]
+      }
+    },
+    "/api/incidents/{id}/demarrage" : {
+      "post" : {
+        "operationId" : "demarrer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/escalade" : {
+      "post" : {
+        "operationId" : "escalader",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/indicateurs" : {
+      "post" : {
+        "operationId" : "ajouterIndicateur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IndicateurRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/proposition" : {
+      "get" : {
+        "operationId" : "lireProposition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropositionDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "qualification-controller" ]
+      }
+    },
+    "/api/incidents/{id}/proposition/recalcul" : {
+      "post" : {
+        "operationId" : "recalculer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecalculRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PropositionDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "qualification-controller" ]
+      }
+    },
+    "/api/incidents/{id}/qualification" : {
+      "post" : {
+        "operationId" : "qualifier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QualificationRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "qualification-controller" ]
+      }
+    },
+    "/api/incidents/{id}/reclassement" : {
+      "post" : {
+        "operationId" : "reclasser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReclassementRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/rejet" : {
+      "post" : {
+        "operationId" : "rejeter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejetRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/incidents/{id}/resolution" : {
+      "post" : {
+        "operationId" : "resoudre",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResolutionRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "incident-controller" ]
+      }
+    },
+    "/api/tableau-de-bord" : {
+      "get" : {
+        "operationId" : "lire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableauDeBordDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tableau-de-bord-controller" ]
+      }
+    },
+    "/api/utilisateurs" : {
+      "get" : {
+        "operationId" : "lister",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 1000000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageDtoUtilisateurDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "utilisateur-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreationCompteRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompteCreeDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "utilisateur-controller" ]
+      }
+    },
+    "/api/utilisateurs/{id}" : {
+      "patch" : {
+        "operationId" : "modifier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModificationCompteRequete"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UtilisateurDto"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "utilisateur-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AffectationRequete" : {
+        "type" : "object",
+        "properties" : {
+          "analysteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "analysteId" ]
+      },
+      "AnalyseDto" : {
+        "type" : "object",
+        "properties" : {
+          "analyste" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "categorie" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          },
+          "classification" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "cloturePar" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "compteRendu" : {
+            "type" : "string"
+          },
+          "escaladeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "gravite" : {
+            "type" : "string",
+            "enum" : [ "CRITIQUE", "ELEVEE", "MOYENNE", "FAIBLE", "INFO" ]
+          },
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IndicateurDto"
+            }
+          },
+          "motifRejet" : {
+            "type" : "string"
+          },
+          "recuperabilite" : {
+            "type" : "string",
+            "enum" : [ "REGULIERE", "AVEC_RENFORT", "ETENDUE", "IMPOSSIBLE" ]
+          },
+          "resoluPar" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "techniques" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechniqueDto"
+            }
+          }
+        }
+      },
+      "AnalyseResumeDto" : {
+        "type" : "object",
+        "properties" : {
+          "analyste" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "categorie" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          },
+          "classification" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "escalade" : {
+            "type" : "boolean"
+          },
+          "gravite" : {
+            "type" : "string",
+            "enum" : [ "CRITIQUE", "ELEVEE", "MOYENNE", "FAIBLE", "INFO" ]
+          }
+        }
+      },
+      "AnalysteDto" : {
+        "type" : "object",
+        "properties" : {
+          "habilitation" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "incidentsOuverts" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nomComplet" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CodeRequete" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "pattern" : "[0-9]{6}"
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "CommentaireDto" : {
+        "type" : "object",
+        "properties" : {
+          "auteur" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "contenu" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CommentaireRequete" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contenu" ]
+      },
+      "CompteCreeDto" : {
+        "type" : "object",
+        "properties" : {
+          "motDePasseTemporaire" : {
+            "type" : "string"
+          },
+          "utilisateur" : {
+            "$ref" : "#/components/schemas/UtilisateurDto"
+          }
+        }
+      },
+      "ConnexionRequete" : {
+        "type" : "object",
+        "properties" : {
+          "identifiant" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "motDePasse" : {
+            "type" : "string",
+            "maxLength" : 256,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "identifiant", "motDePasse" ]
+      },
+      "CreationCompteRequete" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "habilitation" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "identifiant" : {
+            "type" : "string",
+            "pattern" : "[a-z0-9][a-z0-9._-]{2,49}"
+          },
+          "nomComplet" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "role" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        },
+        "required" : [ "email", "identifiant", "nomComplet", "role" ]
+      },
+      "DeclarationRequete" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "elementsTechniques" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "fichiersChiffres" : {
+            "type" : "boolean"
+          },
+          "impactFonctionnel" : {
+            "type" : "string",
+            "enum" : [ "AUCUN", "FAIBLE", "IMPORTANT", "CRITIQUE" ]
+          },
+          "impactInformation" : {
+            "type" : "string",
+            "enum" : [ "AUCUNE", "SUSPECTE", "DONNEES_PERSONNELLES", "DONNEES_INTERNES_SENSIBLES", "IDENTIFIANTS_ADMIN", "DESTRUCTION" ]
+          },
+          "natureDeclaree" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          },
+          "titre" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        },
+        "required" : [ "description", "impactFonctionnel", "impactInformation", "natureDeclaree", "titre" ]
+      },
+      "DemandeDto" : {
+        "type" : "object",
+        "properties" : {
+          "ancienneValeur" : {
+            "type" : "string"
+          },
+          "champ" : {
+            "type" : "string",
+            "enum" : [ "TITRE", "DESCRIPTION", "NATURE_DECLAREE", "ELEMENTS_TECHNIQUES", "IMPACT_FONCTIONNEL", "IMPACT_INFORMATION" ]
+          },
+          "dateDecision" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dateDemande" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decideur" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "demandeur" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "justification" : {
+            "type" : "string"
+          },
+          "motifRefus" : {
+            "type" : "string"
+          },
+          "nouvelleValeur" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "EN_ATTENTE", "ACCEPTEE", "REFUSEE" ]
+          }
+        }
+      },
+      "DemandeRequete" : {
+        "type" : "object",
+        "properties" : {
+          "champ" : {
+            "type" : "string",
+            "enum" : [ "TITRE", "DESCRIPTION", "NATURE_DECLAREE", "ELEMENTS_TECHNIQUES", "IMPACT_FONCTIONNEL", "IMPACT_INFORMATION" ]
+          },
+          "justification" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "nouvelleValeur" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "champ", "justification", "nouvelleValeur" ]
+      },
+      "Enrolement" : {
+        "type" : "object",
+        "properties" : {
+          "secret" : {
+            "type" : "string"
+          },
+          "uri" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EtapeDto" : {
+        "type" : "object",
+        "properties" : {
+          "etape" : {
+            "type" : "string",
+            "enum" : [ "CHANGER_MOT_DE_PASSE", "ENROLER_MFA", "CODE_MFA" ]
+          }
+        }
+      },
+      "EvenementAudit" : {
+        "type" : "object",
+        "properties" : {
+          "acteur" : {
+            "type" : "string"
+          },
+          "action" : {
+            "type" : "string"
+          },
+          "details" : {
+            "type" : "string"
+          },
+          "hash" : {
+            "type" : "string"
+          },
+          "hashPrecedent" : {
+            "type" : "string"
+          },
+          "horodatage" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ressource" : {
+            "type" : "string"
+          },
+          "resultat" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EvenementDto" : {
+        "type" : "object",
+        "properties" : {
+          "auteur" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DECLARATION", "DEMARRAGE", "RESOLUTION", "CLOTURE", "REJET", "DEMANDE", "DEMANDE_ACCEPTEE", "DEMANDE_REFUSEE", "PROPOSITION_RECALCULEE", "QUALIFICATION", "A_REEVALUER", "AFFECTATION", "REAFFECTATION", "ESCALADE", "RECLASSEMENT", "COMMENTAIRE", "INDICATEUR" ]
+          },
+          "valeurApres" : {
+            "type" : "string"
+          },
+          "valeurAvant" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IncidentDeclareDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IncidentDto" : {
+        "type" : "object",
+        "properties" : {
+          "analyse" : {
+            "$ref" : "#/components/schemas/AnalyseDto"
+          },
+          "chronologie" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EvenementDto"
+            }
+          },
+          "commentaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentaireDto"
+            }
+          },
+          "dateCloture" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dateDeclaration" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dateResolution" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declarant" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          },
+          "derniereActivite" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "elementsTechniques" : {
+            "type" : "string"
+          },
+          "fichiersChiffres" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "impactFonctionnel" : {
+            "type" : "string",
+            "enum" : [ "AUCUN", "FAIBLE", "IMPORTANT", "CRITIQUE" ]
+          },
+          "impactInformation" : {
+            "type" : "string",
+            "enum" : [ "AUCUNE", "SUSPECTE", "DONNEES_PERSONNELLES", "DONNEES_INTERNES_SENSIBLES", "IDENTIFIANTS_ADMIN", "DESTRUCTION" ]
+          },
+          "natureDeclaree" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "DECLARATION", "WAZUH" ]
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "NOUVEAU", "QUALIFIE", "ASSIGNE", "EN_COURS", "RESOLU", "CLOTURE", "REJETE" ]
+          },
+          "titre" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IncidentResumeDto" : {
+        "type" : "object",
+        "properties" : {
+          "analyse" : {
+            "$ref" : "#/components/schemas/AnalyseResumeDto"
+          },
+          "dateDeclaration" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "derniereActivite" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "NOUVEAU", "QUALIFIE", "ASSIGNE", "EN_COURS", "RESOLU", "CLOTURE", "REJETE" ]
+          },
+          "titre" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IncidentsDto" : {
+        "type" : "object",
+        "properties" : {
+          "aAssigner" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aCloturer" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aTraiter" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentResumeDto"
+            }
+          },
+          "declaresParJour" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourDto"
+            }
+          },
+          "delaiMoyenMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "delaiMoyenSemainePrecedenteMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ouverts" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ouvertsParGravite" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "plusAncienAAssigner" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "IndicateurDto" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IndicateurRequete" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "valeur" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "type", "valeur" ]
+      },
+      "JourDto" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ModificationCompteRequete" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 1
+          },
+          "habilitation" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "nomComplet" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "(?=.*\\S)\\P{Cntrl}*"
+          },
+          "role" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        }
+      },
+      "MoiDto" : {
+        "type" : "object",
+        "properties" : {
+          "habilitation" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "identifiant" : {
+            "type" : "string"
+          },
+          "libelleRole" : {
+            "type" : "string"
+          },
+          "nomComplet" : {
+            "type" : "string"
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "role" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MotDePasseRequete" : {
+        "type" : "object",
+        "properties" : {
+          "nouveauMotDePasse" : {
+            "type" : "string",
+            "maxLength" : 256,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "nouveauMotDePasse" ]
+      },
+      "PageDtoEvenementAudit" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EvenementAudit"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageDtoIncidentResumeDto" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncidentResumeDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageDtoUtilisateurDto" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UtilisateurDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PersonneDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nomComplet" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PropositionDto" : {
+        "type" : "object",
+        "properties" : {
+          "categorie" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          },
+          "classification" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "dateCalcul" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dateDecision" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "gravite" : {
+            "type" : "string",
+            "enum" : [ "CRITIQUE", "ELEVEE", "MOYENNE", "FAIBLE", "INFO" ]
+          },
+          "justificationCorrection" : {
+            "type" : "string"
+          },
+          "regles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegleDto"
+            }
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "PROPOSEE", "VALIDEE", "CORRIGEE" ]
+          },
+          "technique" : {
+            "$ref" : "#/components/schemas/TechniqueDto"
+          },
+          "techniquesPossibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechniqueDto"
+            }
+          },
+          "validePar" : {
+            "$ref" : "#/components/schemas/PersonneDto"
+          }
+        }
+      },
+      "QualificationRequete" : {
+        "type" : "object",
+        "properties" : {
+          "categorie" : {
+            "type" : "string",
+            "enum" : [ "ABUSIVE_CONTENT", "MALICIOUS_CODE", "INFORMATION_GATHERING", "INTRUSION_ATTEMPTS", "INTRUSIONS", "AVAILABILITY", "INFORMATION_CONTENT_SECURITY", "FRAUD", "VULNERABLE", "OTHER", "TEST" ]
+          },
+          "classification" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "gravite" : {
+            "type" : "string",
+            "enum" : [ "CRITIQUE", "ELEVEE", "MOYENNE", "FAIBLE", "INFO" ]
+          },
+          "justification" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "techniques" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 12,
+              "minLength" : 0,
+              "pattern" : "\\P{Cntrl}*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "categorie", "classification", "gravite", "techniques" ]
+      },
+      "RecalculRequete" : {
+        "type" : "object",
+        "properties" : {
+          "recuperabilite" : {
+            "type" : "string",
+            "enum" : [ "REGULIERE", "AVEC_RENFORT", "ETENDUE", "IMPOSSIBLE" ]
+          }
+        },
+        "required" : [ "recuperabilite" ]
+      },
+      "ReclassementRequete" : {
+        "type" : "object",
+        "properties" : {
+          "analysteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classification" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          }
+        },
+        "required" : [ "classification" ]
+      },
+      "RefusRequete" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "RegleDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "explication" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RejetRequete" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "ResolutionRequete" : {
+        "type" : "object",
+        "properties" : {
+          "compteRendu" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "compteRendu" ]
+      },
+      "TableauDeBordDto" : {
+        "type" : "object",
+        "properties" : {
+          "comptes" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "incidents" : {
+            "$ref" : "#/components/schemas/IncidentsDto"
+          },
+          "journal24h" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }
+      },
+      "TechniqueDto" : {
+        "type" : "object",
+        "properties" : {
+          "identifiant" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UtilisateurDto" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string",
+            "enum" : [ "ACTIF", "VERROUILLE", "DESACTIVE" ]
+          },
+          "habilitation" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNE", "CONFIDENTIEL", "SECRET" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "identifiant" : {
+            "type" : "string"
+          },
+          "libelleRole" : {
+            "type" : "string"
+          },
+          "mfaActive" : {
+            "type" : "boolean"
+          },
+          "nomComplet" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          }
+        }
+      },
+      "VerificationJournalDto" : {
+        "type" : "object",
+        "properties" : {
+          "intact" : {
+            "type" : "boolean"
+          },
+          "lignesVerifiees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "premiereLigneAlteree" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      }
+    }
+  }
+}
