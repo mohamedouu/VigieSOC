@@ -1,8 +1,9 @@
 # ARCHITECTURE — VigieSOC
 
+> Version 0.3 — 30 décembre 2026 (versions des composants fixées).
 > Version 0.2 — 12 décembre 2026 (réseaux Docker précisés, journal d'audit dans un schéma PostgreSQL protégé, diagramme de déploiement UML).
 > Version 0.1 — 12 décembre 2026. Synthèse de l'architecture présentée dans le rapport d'avancement (section 7).
-> Les **versions exactes** des composants seront fixées et justifiées lors de l'initialisation du projet. Les justifications détaillées iront dans les fiches `docs/adr/`.
+> Les justifications détaillées des choix sont dans les fiches `docs/adr/`.
 
 ## 1. Vue d'ensemble
 Architecture en trois niveaux (présentation, application, données), conteneurisée avec Docker Compose. Chaque niveau est placé dans un réseau Docker séparé : un attaquant qui compromet un composant ne peut pas atteindre directement les autres.
@@ -45,10 +46,10 @@ Diagramme de déploiement UML : `docs/conception/diagrammes/08-deploiement.png` 
 | `modification` | demandes de modification | BF-23 à BF-25, RG-10 à RG-14, RG-18 |
 | `audit` | journal chaîné, vérification d'intégrité | BF-20, BF-21, ES-12, ES-20 |
 
-## 6. Versions (à fixer lors de l'initialisation)
+## 6. Versions (fixées le 30 décembre 2026)
 | Composant | Version | Justification |
 |---|---|---|
-| Java / Spring Boot | à fixer | dernière version stable supportée |
-| Node.js / Next.js | à fixer | dernière version LTS / stable |
-| PostgreSQL | à fixer | dernière version majeure stable |
-| Nginx / ModSecurity / OWASP CRS | à fixer | image officielle maintenue |
+| Java / Spring Boot | 25 LTS (Temurin) / 4.2.1 | version à support long ; branche 4.2 maintenue jusqu'à fin 2027 |
+| Node.js / Next.js | 26 LTS / 16.5.3 | version à support long ; dernière version stable |
+| PostgreSQL | 18.7 | version majeure déjà corrigée plusieurs fois (voir ADR-003) |
+| Nginx / ModSecurity / OWASP CRS | image `owasp/modsecurity-crs:4.25.2-nginx-alpine-lts` | image officielle, branche à support long |

@@ -1,6 +1,7 @@
 # CAHIER DES CHARGES — VigieSOC
 
-> Phase 1. Version 1.4 — 30 décembre 2026 (oublis trouvés par le modèle Event-B : RG-07 étendue à celui qui a résolu l'incident ; RG-19 sur le changement de rôle ou d'habilitation ; répartition précise des règles entre preuve et tests).
+> Phase 1. Version 1.5 — 30 décembre 2026 (deux manques trouvés pendant le développement du backend : RG-12 étendue à l'analyste qui ne peut plus répondre ; BF-28, réinitialisation d'un compte par l'Administrateur).
+> Version 1.4 — 30 décembre 2026 (oublis trouvés par le modèle Event-B : RG-07 étendue à celui qui a résolu l'incident ; RG-19 sur le changement de rôle ou d'habilitation ; répartition précise des règles entre preuve et tests).
 > Version 1.3 — 12 décembre 2026 (revue de cohérence : qualification par l'Analyste ou le Responsable, affectation selon l'habilitation (RG-17), pas de clôture ni de rejet avec une demande en attente (RG-18), incidents « Secret » traités par un Analyste habilité, nature déclarée conservée, références OWASP ASVS 5.0 et Top 10:2025, découpage Event-B unique).
 > Version 1.2 — 12 décembre 2026 (retours de l'encadrante : demande de modification, pré-qualification fondée sur des normes internationales, état de l'art, report de DevSecOps et de Wazuh en phase finale).
 > Version 1.1 — 29 novembre 2026 (correction des règles RG-04 et RG-05).
@@ -47,6 +48,7 @@ Priorité : **M** = indispensable (MVP), **S** = souhaitable (lot 2), **E** = ex
 | BF-03 | Enrôler la MFA au premier accès (QR code) | M |
 | BF-04 | Se déconnecter ; la session expire après une période d'inactivité | M |
 | BF-05 | L'Administrateur crée, modifie, désactive un compte et attribue rôle et habilitation | M |
+| BF-28 | L'Administrateur réinitialise le compte d'un utilisateur qui a perdu son mot de passe ou son téléphone : nouveau mot de passe temporaire, MFA à enrôler de nouveau, sessions ouvertes fermées ; l'action est journalisée. Il ne réinitialise pas son propre compte | M |
 
 ### 4.2 Gestion des incidents
 | ID | Besoin | Priorité |
@@ -71,13 +73,13 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | ID | Besoin | Priorité |
 |---|---|---|
 | BF-23 | Le Déclarant demande la modification d'un de ses incidents : il choisit le champ, écrit la nouvelle valeur et une justification | M |
-| BF-24 | L'Analyste assigné (ou le Responsable SOC si aucun analyste n'est assigné) accepte ou refuse la demande ; un refus est motivé | M |
+| BF-24 | L'Analyste assigné (ou le Responsable SOC dans les cas prévus par RG-12) accepte ou refuse la demande ; un refus est motivé | M |
 | BF-25 | Consulter l'historique des demandes d'un incident (valeurs avant / après, décision, motif) | M |
 
 **Déroulement :**
 1. Le Déclarant ouvre son incident et clique sur « Demander une modification ».
 2. Il choisit le champ (titre, description…), écrit la nouvelle valeur et une justification (par exemple : « j'ai oublié de dire que le PC redémarre seul »).
-3. L'Analyste assigné, ou le Responsable si personne n'est assigné (ou si l'analyste assigné est lui-même le demandeur), accepte ou refuse avec un motif.
+3. L'Analyste assigné, ou le Responsable si personne n'est assigné (ou si l'analyste assigné est lui-même le demandeur, ou ne peut plus répondre), accepte ou refuse avec un motif.
 4. Si la demande est acceptée, la nouvelle valeur s'applique. L'ancienne valeur reste visible dans la chronologie, et tout est inscrit dans le journal d'audit.
 5. Tant qu'une demande est en attente, l'incident ne peut être ni clôturé ni rejeté (RG-18) : le déclarant reçoit toujours une réponse.
 
@@ -161,7 +163,7 @@ Le Déclarant peut se tromper ou oublier une information. Il ne modifie jamais d
 | RG-09 | Un incident non encore qualifié est traité comme « Confidentiel » par défaut. |
 | RG-10 | Le Déclarant ne modifie jamais directement un incident : toute correction passe par une demande de modification. |
 | RG-11 | Une demande ne concerne qu'un incident déclaré par le demandeur (jamais un incident créé par Wazuh) et que les informations qu'il a lui-même fournies (titre, description, nature déclarée, éléments techniques, réponses Q2 et Q3). |
-| RG-12 | Une demande est traitée par l'Analyste assigné ; si aucun analyste n'est assigné, ou si l'analyste assigné est lui-même le demandeur, elle est traitée par un Responsable SOC. Celui qui décide n'est jamais celui qui demande. |
+| RG-12 | Une demande est traitée par l'Analyste assigné. Elle est traitée par un Responsable SOC si aucun analyste n'est assigné, si l'analyste assigné est lui-même le demandeur, ou s'il ne peut plus répondre (compte désactivé, rôle ou habilitation devenus insuffisants). Celui qui décide n'est jamais celui qui demande. |
 | RG-13 | Aucune demande sur un incident Clôturé ou Rejeté ; un incident a au plus une demande en attente à la fois. |
 | RG-14 | Une demande acceptée conserve l'ancienne valeur dans la chronologie ; un refus est toujours motivé, et le motif est visible par le déclarant. |
 | RG-15 | La qualification automatique est une proposition : l'incident ne passe à « Qualifié » qu'après validation par un Analyste dont l'habilitation est suffisante ou par un Responsable SOC ; toute correction de la proposition est justifiée et journalisée. |
@@ -242,7 +244,7 @@ Deux versions de la plateforme, dans un environnement de test isolé :
 | Académique | Chaque choix technologique justifié (fiches ADR dans `docs/adr/`) ; état de l'art de 3 outils existants |
 
 ## 8. Périmètre
-- **Inclus (MVP)** : BF-01 à BF-16, BF-19 à BF-21, BF-23 à BF-27 ; scénarios S1, S2, S3 ; modèle Event-B M0 à M2 ; développement et tests en local.
+- **Inclus (MVP)** : BF-01 à BF-16, BF-19 à BF-21, BF-23 à BF-28 ; scénarios S1, S2, S3 ; modèle Event-B M0 à M2 ; développement et tests en local.
 - **Lot 2** : BF-17, BF-18 ; scénarios S4, S5 complets.
 - **Phase finale (seulement si tout le reste est terminé)** : pipeline DevSecOps (ES-17, scénario S6), puis connexion à Wazuh (BF-22).
 - **Exclu** : application mobile, interface multilingue, intelligence artificielle, haute disponibilité, automatisation de type SOAR.

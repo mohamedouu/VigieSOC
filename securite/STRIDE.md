@@ -1,6 +1,6 @@
 # Modèle de menaces STRIDE — VigieSOC
 
-> Version 1 — 28 décembre 2026. Aligné sur le cahier des charges v1.4, `CONTROLE-ACCES.md` v2.1 et `docs/ARCHITECTURE.md` v0.2.
+> Version 1.1 — 30 décembre 2026 (point T5). Version 1 — 28 décembre 2026. Aligné sur le cahier des charges v1.4, `CONTROLE-ACCES.md` v2.1 et `docs/ARCHITECTURE.md` v0.2.
 > Ce document répond à la question : **d'où viennent nos exigences de sécurité ES-01 à ES-20 ?**
 
 ## 1. Pourquoi un modèle de menaces ?
@@ -156,6 +156,7 @@ Règle suivie : **la solution la plus simple qui respecte le cahier des charges*
 | **T2** | RG-08 empêche l'Administrateur de changer ses propres droits, mais pas de créer un compte complice | Création de compte et changement de rôle ou d'habilitation sont inscrits dans le journal, lu par l'Auditeur : la menace est **détectée** |
 | **T3** | Le verrouillage protège de la force brute, mais permet de bloquer un collègue | Verrouillage court (15 min) et limitation par adresse IP dans Nginx |
 | **T4** | Répondre 403 sur un incident interdit révèle qu'il existe | Répondre **404** en lecture d'un incident non autorisé, et journaliser le refus |
+| **T5** | Un Administrateur peut réinitialiser le compte d'un analyste (BF-28) et se connecter à sa place | La réinitialisation est inscrite dans le journal, lu par l'Auditeur, et l'analyste s'en aperçoit : son mot de passe ne fonctionne plus. La menace est **détectée**, pas empêchée |
 
 **Vocabulaire à utiliser devant le jury :** le journal n'est pas « impossible à modifier ». Il est **tamper-evident** (toute altération est détectable).
 

@@ -1,6 +1,6 @@
 # Modèle de contrôle d'accès de VigieSOC : RBAC + ABAC
 
-> Version 2.1 — 30 décembre 2026 (aligné sur le cahier v1.4 : A5 étendue à celui qui a résolu l'incident, A7 étendue au changement de rôle ou d'habilitation). Version 2 — 12 décembre 2026 (aligné sur le cahier des charges v1.3 : demandes de modification, qualification, classement « Secret », affectation selon l'habilitation). Version 1 — 14 novembre 2026.
+> Version 2.2 — 30 décembre 2026 (aligné sur le cahier v1.5 : RG-12 étendue, réinitialisation d'un compte). Version 2.1 — 30 décembre 2026 (aligné sur le cahier v1.4 : A5 étendue à celui qui a résolu l'incident, A7 étendue au changement de rôle ou d'habilitation). Version 2 — 12 décembre 2026 (aligné sur le cahier des charges v1.3 : demandes de modification, qualification, classement « Secret », affectation selon l'habilitation). Version 1 — 14 novembre 2026.
 > Document de référence pour le code, le modèle Event-B, les tests et la soutenance.
 
 ## 1. Pourquoi deux modèles ?
@@ -64,7 +64,7 @@ Principes appliqués :
 | **A2** | **Propriété** : un Déclarant n'accède qu'aux incidents **qu'il a déclarés** ; il y voit toujours le statut et ce qu'il a lui-même fourni, quelle que soit la classification ; les éléments ajoutés par le SOC restent soumis à A1. Il ne demande une modification que pour **ses** incidents et **ses** informations | Bloque l'IDOR entre employés, sans empêcher le déclarant de suivre et de corriger son propre incident | RG-05, RG-10, RG-11 |
 | **A3** | **Affectation** : seul l'Analyste **assigné** passe en cours, résout, escalade et décide d'une demande de modification. Exception : la qualification d'un incident « Nouveau » est ouverte à tout Analyste (tri), dans la limite de A1 | Il peut lire les autres incidents dans la limite de A1 | RG-06, RG-12, RG-15 |
 | **A4** | **Statut** : chaque action n'est possible que dans le bon état (ex. résoudre seulement si « En cours ») ; rien ne change sur un incident « Clôturé » ou « Rejeté » ; ni clôture ni rejet tant qu'une demande est en attente ; au plus une demande en attente | Correspond aux **gardes** Event-B | RG-01, RG-03, RG-13, RG-18 |
-| **A5** | **Séparation des tâches** : un Responsable ne clôture pas un incident qu'il a déclaré, ni un incident qu'il a résolu quand il était Analyste ; celui qui décide d'une demande n'est jamais celui qui l'a faite (si l'analyste assigné est le demandeur, un Responsable décide) ; un Administrateur ne modifie pas son propre rôle ni sa propre habilitation | Évite l'auto-validation et l'élévation de privilèges | RG-07, RG-08, RG-12 |
+| **A5** | **Séparation des tâches** : un Responsable ne clôture pas un incident qu'il a déclaré, ni un incident qu'il a résolu quand il était Analyste ; celui qui décide d'une demande n'est jamais celui qui l'a faite (si l'analyste assigné est le demandeur, ou ne peut plus répondre, un Responsable décide) ; un Administrateur ne modifie pas son propre rôle ni sa propre habilitation, et ne réinitialise pas son propre compte | Évite l'auto-validation et l'élévation de privilèges | RG-07, RG-08, RG-12 |
 | **A6** | **Environnement** : la session doit avoir validé la MFA | Aucune action sur les incidents sans MFA | ES-02 |
 | **A7** | **Habilitation de l'analyste assigné** : on n'assigne un incident qu'à un Analyste dont l'habilitation est ≥ à sa classification ; un reclassement au-dessus de cette habilitation impose une réassignation dans la même action ; le rôle ou l'habilitation d'un Analyste ne change pas si cela rend impossible le traitement d'un incident ouvert | L'analyste assigné peut toujours lire et traiter son incident | RG-17, RG-19 |
 | **A8** | **Classement « Secret »** : seul le Responsable SOC donne ou retire la classification « Secret » ; la proposition automatique ne propose jamais « Secret » ni « Public » | Le niveau le plus sensible reste une décision humaine | RG-16 |
@@ -91,7 +91,7 @@ Requête (utilisateur, action, incident)
 
 - **Refus par défaut** (Deny by Default) : tout ce qui n'est pas explicitement autorisé est refusé.
 - **Chaque refus est enregistré** dans le journal d'audit : c'est aussi un signal de détection (ex. un utilisateur qui teste des identifiants d'incidents → tentative d'IDOR).
-- Pour un incident non autorisé, l'API répond **404** plutôt que 403 en lecture de liste, pour ne pas révéler son existence. *(Choix à confirmer en phase 4.)*
+- **Codes de réponse** : un incident que l'utilisateur ne peut pas lire donne **404**, comme un incident qui n'existe pas, pour ne pas révéler son existence ; un incident lisible mais une action refusée donne **403** ; une action impossible dans ce statut (A4) donne **409**.
 
 ---
 
@@ -100,7 +100,7 @@ Requête (utilisateur, action, incident)
 | Concept | Rôle | Dans VigieSOC |
 |---|---|---|
 | **PEP** (Policy Enforcement Point, point d'application) | Intercepte la requête et applique la décision | `@PreAuthorize` sur les méthodes des services |
-| **PDP** (Policy Decision Point, point de décision) | Évalue les règles | Un service central `IncidentAccessPolicy` (règles A1 à A5, A7, A8 ; A6 est vérifiée à l'authentification) |
+| **PDP** (Policy Decision Point, point de décision) | Évalue les règles | Un service central `IncidentAccessPolicy` (règles A1 à A3, A5, A7, A8 ; A4 est vérifiée par l'incident lui-même, A6 à l'authentification) |
 | **PIP** (Policy Information Point, source d'attributs) | Fournit les attributs | L'utilisateur authentifié et l'incident chargé en base |
 
 Exemple de forme attendue (le code définitif sera écrit pendant le développement, phase 4) :
