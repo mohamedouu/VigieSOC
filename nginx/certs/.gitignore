@@ -1,0 +1,3 @@
+# Certificat et clé locaux : jamais dans Git.
+*
+!.gitignore

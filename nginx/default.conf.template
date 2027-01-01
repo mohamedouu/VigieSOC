@@ -1,0 +1,145 @@
+# Frontal VigieSOC : TLS, ModSecurity (OWASP CRS), limitation de débit, puis le frontend et l'API.
+# Parti du gabarit d'origine de l'image owasp/modsecurity-crs (nginx) : seules les sections marquées « VigieSOC »
+# changent. « modsecurity on » et « modsecurity_rules_file » restent dans conf.d/modsecurity.conf (gabarit de l'image).
+
+server_tokens off;
+
+# server_tokens only hides the version, never the product name, so the header is set
+# here instead. Without -s this applies to every status code, and an empty
+# SERVER_HEADER removes the header altogether.
+more_set_headers 'Server: ${SERVER_HEADER}';
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
+# ${SSL_CLIENT_HEADER_PREFIX}Client-Verify is forwarded whenever the client
+# presented a certificate; ${SSL_CLIENT_HEADER_PREFIX}Client-DN only when the
+# certificate verified successfully (${SSL_CLIENT_HEADER_PREFIX}Client-Verify:
+# SUCCESS): the claimed subject of a certificate accepted without verification
+# (optional_no_ca) is not an identity. proxy_set_header drops headers with an
+# empty value, which also keeps both headers out of requests without a client
+# certificate and replaces client-supplied ones. Keying on the verification
+# result (instead of the subject DN) also covers valid certificates with an
+# empty subject DN.
+map $ssl_client_verify $ssl_client_verify_header {
+    NONE    "";
+    default $ssl_client_verify;
+}
+
+map $ssl_client_verify $ssl_client_dn_header {
+    SUCCESS $ssl_client_s_dn;
+    default "";
+}
+
+# Never redirect Let's Encrypt HTTP-01 challenges to TLS. This keys on $uri, the
+# decoded and normalized path, so that dot segments cannot climb out of the prefix
+# (as Apache's %{REQUEST_URI} does).
+map $uri $redirect_to_tls {
+    default ${NGINX_ALWAYS_TLS_REDIRECT};
+    ~^/\.well-known/acme-challenge/ off;
+}
+
+# The redirect that SSL_VERIFY turns on gets the same exemption
+map $uri $redirect_for_ssl_verify {
+    default ${SSL_VERIFY};
+    ~^/\.well-known/acme-challenge/ off;
+}
+
+# VigieSOC — limitation de débit par adresse IP (STRIDE T3, scénario S3).
+# Connexion et code MFA : 30 requêtes par minute (une toutes les 2 s) avec une réserve de 10 : une personne qui se
+# trompe trois fois en une minute n'est jamais gênée (le backend verrouille le compte au 5e échec), un script à
+# 100 essais par minute reçoit des 429 dès le 11e. Connexions simultanées : 50 par adresse.
+limit_req_zone $binary_remote_addr zone=connexion:10m rate=30r/m;
+limit_conn_zone $binary_remote_addr zone=par_adresse:10m;
+limit_req_status 429;
+limit_conn_status 429;
+
+server {
+    listen ${PORT} default_server;
+
+    server_name ${SERVER_NAME};
+    set $always_redirect ${NGINX_ALWAYS_TLS_REDIRECT};
+
+    # VigieSOC — ce port n'est pas publié par compose.yaml ; s'il l'était, tout irait vers TLS, vers notre nom
+    # (jamais vers l'en-tête Host du client : pas de redirection ouverte).
+    location / {
+        return 301 https://${SERVER_NAME}$request_uri;
+    }
+
+    include includes/location_common.conf;
+
+}
+
+server {
+    listen ${SSL_PORT} ssl;
+    HTTP3_CONFIG
+
+    server_name ${SERVER_NAME};
+
+    ssl_certificate ${SSL_CERT_FILE};
+    ssl_certificate_key ${SSL_CERT_KEY_FILE};
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:MozSSL:10m;
+    ssl_session_tickets off;
+
+    ssl_dhparam /etc/ssl/certs/dhparam-${SSL_DH_BITS}.pem;
+
+    # VigieSOC — TLS 1.2 et 1.3 seulement (ES-14)
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ${SSL_CIPHERS};
+    ssl_prefer_server_ciphers ${SSL_PREFER_CIPHERS};
+
+    ssl_stapling ${SSL_OCSP_STAPLING};
+    ssl_stapling_verify ${SSL_OCSP_STAPLING};
+
+    ssl_verify_client ${SSL_VERIFY};
+    ssl_verify_depth ${SSL_VERIFY_DEPTH};
+
+    include includes/client_ca.conf;
+
+    PROXY_SSL_CONFIG
+
+    # VigieSOC — HSTS sur toutes les réponses, même les erreurs (always) ; celui du backend est masqué pour
+    # qu'il n'apparaisse qu'une fois
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    proxy_hide_header Strict-Transport-Security;
+
+    client_max_body_size 1m;
+    limit_conn par_adresse 50;
+
+    # VigieSOC — en-têtes transmis aux deux services (le backend lit X-Forwarded-* : forward-headers-strategy native)
+    proxy_set_header Host $host;
+    proxy_set_header Proxy "";
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port 443;
+    proxy_http_version 1.1;
+    proxy_redirect off;
+
+    # VigieSOC — authentification : limitée en débit
+    location = /api/auth/connexion {
+        limit_req zone=connexion burst=10 nodelay;
+        proxy_pass http://backend:8080;
+    }
+
+    location = /api/auth/mfa/verification {
+        limit_req zone=connexion burst=10 nodelay;
+        proxy_pass http://backend:8080;
+    }
+
+    # VigieSOC — API
+    location /api/ {
+        proxy_pass http://backend:8080;
+    }
+
+    # VigieSOC — application (Next.js)
+    location / {
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_pass http://frontend:3000;
+    }
+
+    include includes/location_common.conf;
+}
