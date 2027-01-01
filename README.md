@@ -3,7 +3,7 @@
 Plateforme web sécurisée de gestion des incidents de cybersécurité : déclarer, qualifier, affecter, traiter, clôturer.
 Projet M18, Master 2I2S (Université Mohammed V, Rabat).
 
-**État actuel** : le backend (API) est complet. L'interface web n'est pas encore livrée.
+**État actuel** : backend (API), interface web et frontal Nginx + ModSecurity sont livrés.
 
 ## Prérequis
 
@@ -11,7 +11,8 @@ Projet M18, Master 2I2S (Université Mohammed V, Rabat).
 |---|---|---|
 | Docker Desktop | 29 ou plus, avec Compose v2 | lancer l'application, lancer les tests |
 | PowerShell | 5.1 (fourni avec Windows) | créer le fichier `.env` |
-| JDK | 25 | lancer les tests (inutile pour lancer l'application) |
+| JDK | 25 | lancer les tests du backend (inutile pour lancer l'application) |
+| Node.js | 22 ou plus, avec npm | lancer les tests de bout en bout (inutile pour lancer l'application) |
 
 Maven n'est pas à installer : le projet contient le Maven Wrapper (`mvnw`).
 
@@ -26,20 +27,44 @@ powershell -ExecutionPolicy Bypass -File scripts\initialiser-env.ps1
 Le script n'affiche aucun secret et ne remplace jamais un `.env` existant. Ce fichier ne doit jamais être publié.
 Gardez-en une copie sûre : sans `VIGIESOC_CLE_CHIFFREMENT`, les champs chiffrés de la base ne sont plus lisibles.
 
+Créez ensuite le certificat TLS local du frontal (auto-signé, pour `https://localhost`) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\generer-certificat.ps1
+```
+
+Les fichiers `nginx/certs/localhost.pem` et `localhost.key` restent sur ce PC (ignorés par Git). Le script ne remplace un
+certificat existant qu'avec `-Force`.
+
 ## Lancement
 
 ```powershell
 docker compose -f compose.yaml -f compose.dev.yaml up --build -d --wait
 ```
 
-La première construction dure quelques minutes. Vérifiez ensuite que l'application répond :
+La première construction dure quelques minutes. L'application est ensuite disponible sur **https://localhost** : le frontal
+Nginx (TLS, ModSecurity avec l'OWASP Core Rule Set, limitation de débit) sert l'interface web et transmet `/api/` au
+backend. C'est le seul port publié par `compose.yaml` (443, sur `127.0.0.1` seulement).
+
+Le navigateur affiche un avertissement la première fois : le certificat est auto-signé, ce qui est normal en local. Dans
+Chrome ou Edge, cliquez sur « Paramètres avancés » puis « Continuer vers localhost » ; dans Firefox, « Avancé… » puis
+« Accepter le risque et poursuivre ». Pour ne plus voir l'avertissement, importez `nginx/certs/localhost.pem` dans le
+magasin « Autorités de certification racines de confiance » de Windows.
+
+Pour vérifier que tout répond :
+
+```powershell
+curl.exe -k -I https://localhost/
+```
+
+`compose.dev.yaml` publie en plus le backend **sans frontal** sur `127.0.0.1:8080` (développement et comparaison « avec /
+sans WAF ») :
 
 ```powershell
 Invoke-RestMethod http://localhost:8080/actuator/health
 ```
 
-La réponse attendue est `status : UP`. L'API écoute seulement sur ce PC (`127.0.0.1:8080`) ; la base de données n'est pas
-accessible depuis l'extérieur de Docker.
+La réponse attendue est `status : UP`. La base de données n'est jamais accessible depuis l'extérieur de Docker.
 
 Arrêt, en gardant les données :
 
@@ -83,9 +108,11 @@ s'active à la première connexion de chacun.
 
 Le contrat est dans `docs/api/openapi.json`. Avec le profil `dev`, il est aussi servi sur `/v3/api-docs`, à une personne
 connectée. La session utilise un cookie ; chaque requête `POST` ou `PATCH` renvoie la valeur du cookie `XSRF-TOKEN` dans
-l'en-tête `X-XSRF-TOKEN`.
+l'en-tête `X-XSRF-TOKEN`. À travers le frontal, les méthodes acceptées sont `GET`, `HEAD`, `POST`, `PATCH` et `OPTIONS`.
 
 ## Tests
+
+### Backend
 
 Docker Desktop doit être démarré : les tests utilisent une vraie base PostgreSQL, créée puis supprimée automatiquement.
 
@@ -95,6 +122,30 @@ cd backend
 ```
 
 Durée : 1 à 2 minutes. Aucun fichier `.env` n'est nécessaire.
+
+### Interface et frontal (bout en bout)
+
+Les tests Playwright parcourent l'application complète, à travers `https://localhost`, avec les comptes de démonstration :
+lancez d'abord la pile avec le profil `demo` (ci-dessus). Puis, une seule fois :
+
+```powershell
+cd frontend
+npm ci
+npx playwright install chromium
+```
+
+Et à chaque fois :
+
+```powershell
+cd frontend
+npx playwright test
+```
+
+Le projet `fonctionnel` parcourt les écrans (connexion, MFA, incidents, demandes, journal, comptes) ; le projet `securite`
+vérifie le frontal (HSTS, blocage d'une injection par ModSecurity) et rejoue les scénarios d'attaque ; le projet
+`verrouillage`, exécuté en dernier, déclenche la limitation de débit et le verrouillage d'un compte. Les tests créent des comptes et
+des incidents de test dans la base de démonstration ; les secrets de double authentification des comptes de démonstration
+sont gardés dans `frontend/test-results/secrets-mfa.json` (jamais dans Git).
 
 ## Dépannage
 
@@ -107,6 +158,10 @@ Durée : 1 à 2 minutes. Aucun fichier `.env` n'est nécessaire.
 | `Données de démonstration non chargées` | La base contient déjà d'autres comptes. Recréez-la pour charger la démonstration. |
 | Le backend redémarre sans cesse | `docker compose logs backend` : le message explique quelle variable corriger. |
 | Les tests échouent avec `Could not find a valid Docker environment` | Démarrez Docker Desktop. |
+| `403 Forbidden` sur une requête légitime à travers `https://localhost` | ModSecurity l'a bloquée : `docker compose logs nginx` donne la règle (`id`) et le paramètre en cause. Une exclusion ciblée se déclare dans `nginx/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf`. |
+| `429 Too Many Requests` à la connexion | Trop de tentatives depuis la même adresse (limitation de débit du frontal) : attendez une minute. |
+| Le navigateur refuse `https://localhost` (certificat) | Voir « Lancement » : acceptez l'exception, ou importez `nginx/certs/localhost.pem`. `nginx/certs` vide : relancez `scripts\generer-certificat.ps1`. |
+| Le port 443 est déjà utilisé | Arrêtez l'autre programme (IIS, Skype…), ou changez `127.0.0.1:443:8443` dans `compose.yaml`. |
 
 Recréer une base vide. **Attention : cette commande supprime définitivement toutes les données de l'application.**
 
@@ -119,11 +174,13 @@ docker compose -f compose.yaml -f compose.dev.yaml down -v
 | Dossier | Contenu |
 |---|---|
 | `backend/` | API Spring Boot (Java 25), migrations PostgreSQL et tests |
+| `frontend/` | interface web Next.js (TypeScript) et tests de bout en bout Playwright |
+| `nginx/` | gabarit du frontal Nginx + ModSecurity, exclusions du Core Rule Set, certificat local (`certs/`, hors Git) |
 | `docs/` | cahier des charges, architecture, choix techniques (`docs/adr/`), diagrammes, contrat d'API |
 | `securite/` | contrôle d'accès RBAC + ABAC, modèle de menaces STRIDE |
 | `eventb/` | modèles formels Event-B |
 | `design/maquettes/` | maquettes des écrans |
-| `scripts/` | création du fichier `.env` |
+| `scripts/` | création du fichier `.env` et du certificat local |
 
 Documents principaux : [cahier des charges](docs/CAHIER-DES-CHARGES.md), [vision](docs/VISION.md),
 [compréhension du sujet](docs/COMPREHENSION.md), [architecture](docs/ARCHITECTURE.md),
