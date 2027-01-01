@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.jayway.jsonpath.JsonPath;
@@ -173,6 +175,54 @@ class DemandeTest extends TestIncidents {
         demander(responsable, sien, "TITRE", "x").andExpect(status().isCreated());
         accepter(responsable, sien).andExpect(status().isForbidden());
         accepter(creerCompte("RESPONSABLE", NiveauClassification.SECRET), sien).andExpect(status().isNoContent());
+    }
+
+    // --- RG-12 étendue : l'analyste assigné ne peut plus répondre, un Responsable décide ---
+
+    @Test
+    void rg12_analysteDesactive_leResponsableDecide() throws Exception {
+        Incident incident = creerIncident(StatutIncident.RESOLU, NiveauClassification.CONFIDENTIEL);
+        demander(declarant, incident, "TITRE", "x").andExpect(status().isCreated());
+        modifierCompte(analyste, "{\"actif\":false}");
+
+        accepter(analyste, incident).andExpect(status().isUnauthorized()); // sa session est fermée
+        accepter(responsable, incident).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void rg12_analysteRetrograde_leResponsableDecide() throws Exception {
+        Incident incident = creerIncident(StatutIncident.RESOLU, NiveauClassification.CONFIDENTIEL);
+        demander(declarant, incident, "TITRE", "x").andExpect(status().isCreated());
+        modifierCompte(analyste, "{\"role\":\"DECLARANT\"}"); // possible : l'incident n'est plus en traitement (RG-19)
+
+        accepter(analyste, incident).andExpect(status().isForbidden()); // plus la permission
+        accepter(responsable, incident).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void rg12_habilitationAbaissee_leResponsableDecide() throws Exception {
+        Incident incident = creerIncident(StatutIncident.RESOLU, NiveauClassification.CONFIDENTIEL);
+        demander(declarant, incident, "TITRE", "x").andExpect(status().isCreated());
+        modifierCompte(analyste, "{\"habilitation\":\"INTERNE\"}");
+
+        accepter(analyste, incident).andExpect(status().isNotFound()); // il ne lit plus l'incident
+        accepter(responsable, incident).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void rg12_analysteApte_leResponsableNeDecidePas() throws Exception {
+        Incident incident = creerIncident(StatutIncident.RESOLU, NiveauClassification.CONFIDENTIEL);
+        demander(declarant, incident, "TITRE", "x").andExpect(status().isCreated());
+
+        accepter(responsable, incident).andExpect(status().isForbidden());
+        assertThat(compterAudit("acteur = ? AND resultat = 'REFUS' AND details = 'règle A3 (RG-12)'",
+                responsable.getIdentifiant())).isEqualTo(1);
+        accepter(analyste, incident).andExpect(status().isNoContent());
+    }
+
+    private void modifierCompte(Utilisateur cible, String corps) throws Exception {
+        mvc.perform(patch("/api/utilisateurs/" + cible.getId()).with(connecte(creerCompte("ADMINISTRATEUR", null)))
+                .contentType(MediaType.APPLICATION_JSON).content(corps)).andExpect(status().isOk());
     }
 
     @Test

@@ -44,7 +44,9 @@ class SessionConnexion {
     /** Connexion terminée : nouvel identifiant de session et nouveau jeton CSRF (contre la fixation de session). */
     void ouvrirComplete(HttpServletRequest requete, HttpServletResponse reponse, UUID utilisateurId) {
         fermer(requete);
-        requete.getSession(true).setAttribute(ContexteSecuriteRepository.ATTRIBUT_UTILISATEUR, utilisateurId);
+        HttpSession session = requete.getSession(true);
+        session.setAttribute(ContexteSecuriteRepository.ATTRIBUT_UTILISATEUR, utilisateurId);
+        session.setAttribute(ContexteSecuriteRepository.ATTRIBUT_CONNECTE_LE, horloge.instant());
         jetonsCsrf.saveToken(jetonsCsrf.generateToken(requete), requete, reponse);
     }
 

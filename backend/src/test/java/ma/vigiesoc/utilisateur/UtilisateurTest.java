@@ -1,6 +1,7 @@
 package ma.vigiesoc.utilisateur;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -30,6 +32,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import ma.vigiesoc.TestIntegration;
 import ma.vigiesoc.auth.ContexteSecuriteRepository;
+import ma.vigiesoc.auth.MotsDePasse;
 import ma.vigiesoc.auth.UtilisateurConnecte;
 import ma.vigiesoc.commun.ConflitException;
 import ma.vigiesoc.commun.NiveauClassification;
@@ -40,6 +43,8 @@ class UtilisateurTest extends TestIntegration {
 
     @Autowired
     private UtilisateurService service;
+    @Autowired
+    private MotsDePasse motsDePasse;
     private Utilisateur admin;
     private Utilisateur analyste;
 
@@ -178,6 +183,100 @@ class UtilisateurTest extends TestIntegration {
         mvc.perform(get("/api/utilisateurs").with(connecte(analyste))).andExpect(status().isForbidden());
         mvc.perform(patch("/api/utilisateurs/" + UUID.randomUUID()).with(connecte(admin))
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isNotFound());
+    }
+
+    // --- BF-28 : réinitialisation d'un compte ---
+
+    @Test
+    void reinitialiser_compteVerrouilleAvecMfa_repartAvecUnMotDePasseTemporaire(CapturedOutput sortie)
+            throws Exception {
+        enrolerEtVerrouiller(analyste);
+
+        String reponse = reinitialiser(admin, analyste).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String motDePasse = JsonPath.read(reponse, "$.motDePasseTemporaire");
+
+        assertThat(motDePasse).hasSize(16);
+        assertThatCode(() -> motsDePasse.exigerRobuste(motDePasse, analyste.getIdentifiant()))
+                .doesNotThrowAnyException(); // ES-01
+        Utilisateur compte = utilisateurs.findById(analyste.getId()).orElseThrow();
+        assertThat(motsDePasse.verifier(motDePasse, compte.getMotDePasseHache())).isTrue();
+        assertThat(compte.isMotDePasseTemporaire()).isTrue();
+        assertThat(compte.isMfaActive()).isFalse();
+        assertThat(compte.getSecretTotp()).isNull();
+        assertThat(compte.getDernierPasTotp()).isNull();
+        assertThat(compte.estVerrouille(horloge.instant())).isFalse();
+        assertThat(compte.getSessionsFermeesAvant()).isNotNull();
+        assertThat(jdbc.queryForObject("SELECT tentatives_echouees + echecs_mfa FROM app.utilisateur WHERE id = ?",
+                Integer.class, analyste.getId())).isZero();
+
+        assertThat(compterAudit("acteur = ? AND action = 'COMPTE_REINITIALISE' AND resultat = 'SUCCES' "
+                + "AND ressource = ? AND details IS NULL", admin.getIdentifiant(),
+                "compte " + analyste.getIdentifiant())).isEqualTo(1);
+        assertThat(compterAudit("concat_ws(' ', acteur, ressource, details) LIKE ?", "%" + motDePasse + "%")).isZero();
+        assertThat(sortie.getAll()).doesNotContain(motDePasse);
+        assertThat(mvc.perform(get("/api/utilisateurs").param("taille", "100").with(connecte(admin)))
+                .andReturn().getResponse().getContentAsString()).doesNotContain(motDePasse);
+        // Une session complète sans instant de connexion est fermée aussi : refus par défaut
+        mvc.perform(get("/api/auth/moi").with(connecte(analyste))).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void reinitialiser_sonPropreCompte_refuse_etJournalise() throws Exception {
+        reinitialiser(admin, admin).andExpect(status().isForbidden());
+
+        Utilisateur inchange = utilisateurs.findById(admin.getId()).orElseThrow();
+        assertThat(inchange.isMotDePasseTemporaire()).isFalse();
+        assertThat(inchange.getSessionsFermeesAvant()).isNull();
+        assertThat(compterAudit("acteur = ? AND action = 'COMPTE_REINITIALISE' AND resultat = 'REFUS' "
+                + "AND details LIKE '%A5 (BF-28)%'", admin.getIdentifiant())).isEqualTo(1);
+        mvc.perform(get("/api/auth/moi").with(connecte(admin))).andExpect(status().isOk()); // sa session reste ouverte
+    }
+
+    @Test
+    void reinitialiser_sansLaPermission_403_etCompteInconnu_404() throws Exception {
+        Utilisateur responsable = creerCompte("RESPONSABLE", NiveauClassification.SECRET);
+        reinitialiser(responsable, analyste).andExpect(status().isForbidden());
+        assertThat(utilisateurs.findById(analyste.getId()).orElseThrow().isMotDePasseTemporaire()).isFalse();
+        reinitialiser(admin, UUID.randomUUID()).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void reinitialiser_puisReconnexion_changeLeMotDePasse_etEnroleLaMfaDeNouveau() throws Exception {
+        enrolerEtVerrouiller(analyste);
+        String motDePasse = JsonPath.read(reinitialiser(admin, analyste).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(), "$.motDePasseTemporaire");
+
+        connexion(analyste, MDP).andExpect(status().isUnauthorized()); // l'ancien mot de passe ne sert plus
+        MockHttpSession session = (MockHttpSession) connexion(analyste, motDePasse).andExpect(status().isOk())
+                .andExpect(jsonPath("$.etape").value("CHANGER_MOT_DE_PASSE")).andReturn().getRequest()
+                .getSession(false);
+        mvc.perform(post("/api/auth/mot-de-passe").session(session).with(jetonCsrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nouveauMotDePasse\":\"une phrase bien a moi\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.etape").value("ENROLER_MFA"));
+    }
+
+    /** Compte avec MFA active et verrouillé, comme un analyste qui a perdu son téléphone et insisté. */
+    private void enrolerEtVerrouiller(Utilisateur compte) {
+        compte.preparerMfa("JBSWY3DPEHPK3PXP");
+        compte.activerMfa();
+        utilisateurs.save(compte);
+        jdbc.update("UPDATE app.utilisateur SET verrouille_jusqua = now() + interval '15 minutes', "
+                + "tentatives_echouees = 3, echecs_mfa = 2, dernier_pas_totp = 1 WHERE id = ?", compte.getId());
+    }
+
+    private ResultActions reinitialiser(Utilisateur acteur, Utilisateur cible) throws Exception {
+        return reinitialiser(acteur, cible.getId());
+    }
+
+    private ResultActions reinitialiser(Utilisateur acteur, UUID cibleId) throws Exception {
+        return mvc.perform(post("/api/utilisateurs/" + cibleId + "/reinitialisation").with(connecte(acteur)));
+    }
+
+    private ResultActions connexion(Utilisateur compte, String motDePasse) throws Exception {
+        return mvc.perform(post("/api/auth/connexion").with(jetonCsrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"identifiant\":\"%s\",\"motDePasse\":\"%s\"}".formatted(compte.getIdentifiant(), motDePasse)));
     }
 
     private ResultActions creer(String identifiant, String role, String habilitation) throws Exception {

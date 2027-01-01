@@ -94,6 +94,21 @@ public class UtilisateurService {
     }
 
     /**
+     * BF-28 : mot de passe ou téléphone perdu. Le compte repart avec un mot de passe temporaire, sans MFA ni verrou,
+     * et ses sessions ouvertes sont fermées. Jamais son propre compte : règle A5.
+     */
+    @PreAuthorize("hasAuthority('USER_MANAGE') and @incidentAccessPolicy.peutReinitialiserCompte(principal, #id)")
+    @Transactional
+    public CompteReinitialiseDto reinitialiser(UUID id) {
+        Utilisateur compte = utilisateurs.chercherEtVerrouiller(id)
+                .orElseThrow(() -> new IntrouvableException("Ce compte n'existe pas."));
+        String motDePasse = motsDePasse.genererTemporaire();
+        compte.reinitialiser(motsDePasse.hacher(motDePasse), horloge.instant());
+        journal.succes(ActionAudit.COMPTE_REINITIALISE, ressource(compte), null);
+        return new CompteReinitialiseDto(motDePasse);
+    }
+
+    /**
      * RG-08 empêche un administrateur de se désactiver, mais pas deux administrateurs de se désactiver l'un l'autre au
      * même moment. Les comptes administrateurs sont donc verrouillés avant ce contrôle.
      */

@@ -1,5 +1,6 @@
 package ma.vigiesoc.auth;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,6 +26,11 @@ public class ContexteSecuriteRepository implements SecurityContextRepository {
 
     /** Présent seulement après la réussite de la MFA (règle A6). */
     public static final String ATTRIBUT_UTILISATEUR = "vigiesoc.utilisateurId";
+    /**
+     * Instant où la MFA a été réussie : une réinitialisation du compte (BF-28) ferme toute session ouverte avant. La
+     * date de création de la session ne convient pas : une session anonyme antérieure sert ensuite à se reconnecter.
+     */
+    public static final String ATTRIBUT_CONNECTE_LE = "vigiesoc.connecteLe";
 
     private final UtilisateurRepository utilisateurs;
 
@@ -39,9 +45,12 @@ public class ContexteSecuriteRepository implements SecurityContextRepository {
         HttpSession session = echange.getRequest().getSession(false);
         UUID id = session == null ? null : (UUID) session.getAttribute(ATTRIBUT_UTILISATEUR);
         if (id != null) {
-            utilisateurs.chercherActifAvecDroits(id).map(UtilisateurConnecte::de).ifPresentOrElse(
-                    connecte -> contexte.setAuthentication(authentifier(connecte)),
-                    session::invalidate); // compte désactivé pendant sa session
+            Instant connecteLe = (Instant) session.getAttribute(ATTRIBUT_CONNECTE_LE);
+            utilisateurs.chercherActifAvecDroits(id)
+                    .filter(compte -> !compte.sessionFermee(connecteLe))
+                    .map(UtilisateurConnecte::de).ifPresentOrElse(
+                            connecte -> contexte.setAuthentication(authentifier(connecte)),
+                            session::invalidate); // compte désactivé ou réinitialisé pendant sa session
         }
         return contexte;
     }

@@ -44,4 +44,10 @@ class UtilisateurController {
     UtilisateurDto modifier(@PathVariable UUID id, @Valid @RequestBody ModificationCompteRequete demande) {
         return service.modifier(id, demande);
     }
+
+    @PostMapping("/{id}/reinitialisation")
+    @ResponseStatus(HttpStatus.CREATED)
+    CompteReinitialiseDto reinitialiser(@PathVariable UUID id) {
+        return service.reinitialiser(id);
+    }
 }

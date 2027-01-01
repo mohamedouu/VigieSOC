@@ -18,7 +18,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "LOGIN_SUCCES", "LOGIN_ECHEC", "LOGIN_REFUSE_COMPTE_VERROUILLE", "LOGIN_REFUSE_COMPTE_DESACTIVE", "COMPTE_VERROUILLE", "MOT_DE_PASSE_MODIFIE", "MFA_ACTIVEE", "MFA_ECHEC", "DECONNEXION", "COMPTE_CREE", "COMPTE_MODIFIE", "ROLE_MODIFIE", "HABILITATION_MODIFIEE", "COMPTE_DESACTIVE", "COMPTE_REACTIVE", "INCIDENT_DECLARE", "INCIDENT_LECTURE", "INCIDENT_ASSIGNE", "INCIDENT_REASSIGNE", "INCIDENT_DEMARRE", "INCIDENT_ESCALADE", "INCIDENT_RESOLU", "INCIDENT_REJETE", "INCIDENT_CLOTURE", "INCIDENT_RECLASSE", "COMMENTAIRE_AJOUTE", "INDICATEUR_AJOUTE", "PROPOSITION_RECALCULEE", "QUALIFICATION_VALIDEE", "QUALIFICATION_CORRIGEE", "MODIFICATION_DEMANDEE", "MODIFICATION_ACCEPTEE", "MODIFICATION_REFUSEE", "ACCES_REFUSE", "JOURNAL_VERIFIE" ]
+            "enum" : [ "LOGIN_SUCCES", "LOGIN_ECHEC", "LOGIN_REFUSE_COMPTE_VERROUILLE", "LOGIN_REFUSE_COMPTE_DESACTIVE", "COMPTE_VERROUILLE", "MOT_DE_PASSE_MODIFIE", "MFA_ACTIVEE", "MFA_ECHEC", "DECONNEXION", "COMPTE_CREE", "COMPTE_MODIFIE", "ROLE_MODIFIE", "HABILITATION_MODIFIEE", "COMPTE_DESACTIVE", "COMPTE_REACTIVE", "COMPTE_REINITIALISE", "INCIDENT_DECLARE", "INCIDENT_LECTURE", "INCIDENT_ASSIGNE", "INCIDENT_REASSIGNE", "INCIDENT_DEMARRE", "INCIDENT_ESCALADE", "INCIDENT_RESOLU", "INCIDENT_REJETE", "INCIDENT_CLOTURE", "INCIDENT_RECLASSE", "COMMENTAIRE_AJOUTE", "INDICATEUR_AJOUTE", "PROPOSITION_RECALCULEE", "QUALIFICATION_VALIDEE", "QUALIFICATION_CORRIGEE", "MODIFICATION_DEMANDEE", "MODIFICATION_ACCEPTEE", "MODIFICATION_REFUSEE", "ACCES_REFUSE", "JOURNAL_VERIFIE" ]
           }
         }, {
           "in" : "query",
@@ -1036,6 +1036,33 @@
         },
         "tags" : [ "utilisateur-controller" ]
       }
+    },
+    "/api/utilisateurs/{id}/reinitialisation" : {
+      "post" : {
+        "operationId" : "reinitialiser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompteReinitialiseDto"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "utilisateur-controller" ]
+      }
     }
   },
   "components" : {
@@ -1193,6 +1220,14 @@
           },
           "utilisateur" : {
             "$ref" : "#/components/schemas/UtilisateurDto"
+          }
+        }
+      },
+      "CompteReinitialiseDto" : {
+        "type" : "object",
+        "properties" : {
+          "motDePasseTemporaire" : {
+            "type" : "string"
           }
         }
       },

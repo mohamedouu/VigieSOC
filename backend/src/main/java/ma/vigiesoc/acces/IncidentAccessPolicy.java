@@ -14,6 +14,7 @@ import ma.vigiesoc.demande.DemandeModificationRepository;
 import ma.vigiesoc.incident.Incident;
 import ma.vigiesoc.incident.IncidentRepository;
 import ma.vigiesoc.utilisateur.ModificationCompteRequete;
+import ma.vigiesoc.utilisateur.Utilisateur;
 import ma.vigiesoc.utilisateur.UtilisateurRepository;
 
 /**
@@ -152,8 +153,9 @@ public class IncidentAccessPolicy {
     }
 
     /**
-     * A1, A3 et A5 (RG-12) : l'analyste assigné décide ; un Responsable décide si personne n'est assigné ou si
-     * l'analyste assigné est le demandeur. Le demandeur ne décide jamais.
+     * A1, A3 et A5 (RG-12) : l'analyste assigné décide s'il est apte (compte actif, toujours analyste, habilitation
+     * qui couvre la classification) et s'il n'est pas le demandeur ; sinon, un Responsable décide. Le demandeur ne
+     * décide jamais.
      */
     public boolean peutDecider(UtilisateurConnecte u, UUID incidentId, UUID demandeId) {
         ActionAudit action = ActionAudit.MODIFICATION_ACCEPTEE;
@@ -161,8 +163,9 @@ public class IncidentAccessPolicy {
         DemandeModification demande = demandes.findByIdAndIncidentId(demandeId, incidentId)
                 .orElseThrow(() -> new IntrouvableException("Cette demande n'existe pas."));
         exiger(!demande.estDemandeePar(u.id()), action, incident, "A5 (RG-12)");
-        boolean analystePeutDecider = incident.getAnalyste() != null
-                && !demande.estDemandeePar(incident.getAnalyste().getId());
+        Utilisateur analyste = incident.getAnalyste();
+        boolean analystePeutDecider = analyste != null && !demande.estDemandeePar(analyste.getId())
+                && estAnalysteApte(analyste, incident.getClassification());
         exiger(analystePeutDecider ? incident.estAssigneA(u.id()) : estResponsable(u), action, incident,
                 "A3 (RG-12)");
         return true;
@@ -177,6 +180,15 @@ public class IncidentAccessPolicy {
                 || Boolean.FALSE.equals(demande.actif());
         if (u.id().equals(compteId) && changeSesDroits) {
             throw new AccesRefuseException(ActionAudit.COMPTE_MODIFIE, "compte " + u.identifiant(), "A5 (RG-08)", true);
+        }
+        return true;
+    }
+
+    /** A5 (BF-28) : un Administrateur ne réinitialise jamais son propre compte. */
+    public boolean peutReinitialiserCompte(UtilisateurConnecte u, UUID compteId) {
+        if (u.id().equals(compteId)) {
+            throw new AccesRefuseException(ActionAudit.COMPTE_REINITIALISE, "compte " + u.identifiant(), "A5 (BF-28)",
+                    true);
         }
         return true;
     }
@@ -213,9 +225,15 @@ public class IncidentAccessPolicy {
     private void exigerAnalysteHabilite(UUID analysteId, NiveauClassification niveau, ActionAudit action,
                                         Incident incident) {
         boolean habilite = utilisateurs.chercherEtVerrouiller(analysteId)
-                .filter(a -> a.isActif() && a.getRole().possede("INCIDENT_RESOLVE") && a.getHabilitation().couvre(niveau))
+                .filter(a -> estAnalysteApte(a, niveau))
                 .isPresent();
         exiger(habilite, action, incident, "A7 (RG-17)");
+    }
+
+    /** Un analyste peut traiter un incident de ce niveau : compte actif, rôle qui résout, habilitation qui couvre. */
+    private static boolean estAnalysteApte(Utilisateur analyste, NiveauClassification niveau) {
+        return analyste.isActif() && analyste.getRole().possede("INCIDENT_RESOLVE")
+                && analyste.getHabilitation() != null && analyste.getHabilitation().couvre(niveau);
     }
 
     private static void exigerDroitSecret(UtilisateurConnecte u, NiveauClassification niveau, ActionAudit action,

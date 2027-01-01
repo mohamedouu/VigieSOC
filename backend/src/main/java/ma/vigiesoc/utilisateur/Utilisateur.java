@@ -53,6 +53,8 @@ public class Utilisateur {
     private int tentativesEchouees;
     private int echecsMfa;
     private Instant verrouilleJusqua;
+    /** Instant de la dernière réinitialisation (BF-28) : toute session ouverte avant est fermée. */
+    private Instant sessionsFermeesAvant;
 
     @Column(updatable = false)
     private Instant creeLe;
@@ -111,6 +113,29 @@ public class Utilisateur {
     public void choisirMotDePasse(String nouveauHache) {
         motDePasseHache = nouveauHache;
         motDePasseTemporaire = false;
+    }
+
+    /**
+     * Une session ouverte avant la dernière réinitialisation ne vaut plus rien. Une session complète sans instant de
+     * connexion est fermée aussi dès que le compte a été réinitialisé une fois : refus par défaut.
+     */
+    public boolean sessionFermee(Instant connecteLe) {
+        return sessionsFermeesAvant != null && (connecteLe == null || connecteLe.isBefore(sessionsFermeesAvant));
+    }
+
+    // --- Réinitialisation (BF-28) ---
+
+    /** Mot de passe ou téléphone perdu : tout repart comme à la création du compte, et les sessions sont fermées. */
+    public void reinitialiser(String motDePasseTemporaireHache, Instant maintenant) {
+        motDePasseHache = motDePasseTemporaireHache;
+        motDePasseTemporaire = true;
+        mfaActive = false;
+        secretTotp = null;
+        dernierPasTotp = null;
+        tentativesEchouees = 0;
+        echecsMfa = 0;
+        verrouilleJusqua = null;
+        sessionsFermeesAvant = maintenant;
     }
 
     // --- MFA ---
@@ -191,5 +216,9 @@ public class Utilisateur {
 
     public Long getDernierPasTotp() {
         return dernierPasTotp;
+    }
+
+    public Instant getSessionsFermeesAvant() {
+        return sessionsFermeesAvant;
     }
 }
