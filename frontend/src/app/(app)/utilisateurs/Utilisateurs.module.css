@@ -1,0 +1,79 @@
+.nom,
+.etat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions > * + * {
+  margin-left: 12px;
+}
+
+.formulaire {
+  display: grid;
+  gap: 16px;
+}
+
+.deuxColonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.champ {
+  display: block;
+}
+
+.champ > span {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.champ small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 4px;
+}
+
+.erreur {
+  color: var(--danger);
+}
+
+.caseACocher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remise {
+  margin-top: 16px;
+  display: grid;
+  gap: 4px;
+}
+
+.remise dt {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.motDePasse {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.motDePasse code {
+  font-size: 15px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  user-select: all;
+}

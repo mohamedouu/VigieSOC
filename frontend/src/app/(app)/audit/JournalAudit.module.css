@@ -1,0 +1,10 @@
+.resultat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.empreinte {
+  text-decoration: none;
+  cursor: help;
+}
