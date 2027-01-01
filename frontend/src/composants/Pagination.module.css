@@ -1,0 +1,17 @@
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  padding-top: 12px;
+  color: var(--text-secondary);
+}
+
+.pagination span {
+  margin-right: 8px;
+}
+
+.pagination button {
+  width: 32px;
+  padding: 0;
+}

@@ -1,0 +1,67 @@
+.formulaire {
+  max-width: 600px;
+  display: grid;
+  gap: 20px;
+}
+
+.champ {
+  display: block;
+  border: 0;
+  min-width: 0;
+}
+
+.champ > label,
+.champ > legend {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.champ em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.champ small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 4px;
+}
+
+.champ small.erreur {
+  color: var(--danger);
+}
+
+
+.radios {
+  display: grid;
+  gap: 2px;
+}
+
+.radios label,
+.caseACocher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.caseACocher {
+  margin-top: 8px;
+}
+
+.radios b {
+  font-weight: 400;
+}
+
+.pied {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}

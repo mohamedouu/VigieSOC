@@ -1,0 +1,66 @@
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.tableau th {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: left;
+  height: 32px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tableau th button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tableau th button:hover {
+  color: var(--text-primary);
+}
+
+.tableau td {
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tableau td.titre {
+  white-space: normal;
+  width: 40%;
+}
+
+.tableau td.titre a {
+  font-weight: 500;
+}
+
+.tableau td.titre a:hover {
+  text-decoration: underline;
+}
+
+.tableau tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.tableau .droite {
+  text-align: right;
+}
+
+.tableau tr.alerte {
+  background: var(--danger-subtle) !important;
+}

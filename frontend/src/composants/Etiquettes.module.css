@@ -1,0 +1,51 @@
+.etiquette {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.etiquette svg {
+  flex: none;
+}
+
+.classification {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 11px/18px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.confidentiel {
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 5px;
+  background: var(--bg-surface);
+}
+
+.secret {
+  color: #fff;
+  background: #18181b;
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  color: #3f3f46;
+  font-size: 9px;
+  font-weight: 600;
+}

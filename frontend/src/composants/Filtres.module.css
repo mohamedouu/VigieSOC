@@ -1,0 +1,25 @@
+.filtres {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filtres select {
+  width: auto;
+}
+
+.recherche {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.recherche svg {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+}
+
+.recherche input {
+  padding-left: 32px;
+}

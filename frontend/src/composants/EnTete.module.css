@@ -1,0 +1,29 @@
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.filAriane {
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.filAriane a:hover {
+  text-decoration: underline;
+}
+
+.compte {
+  color: var(--text-tertiary);
+  font-weight: 400;
+  font-size: 16px;
+  margin-left: 4px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
