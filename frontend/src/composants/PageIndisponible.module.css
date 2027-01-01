@@ -1,0 +1,8 @@
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 160px 0 72px;
+  text-align: center;
+}

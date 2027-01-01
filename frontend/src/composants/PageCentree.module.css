@@ -1,0 +1,26 @@
+.centre {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 96px 16px 32px;
+}
+
+.boite {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.large {
+  width: 400px;
+}
+
+.boite input {
+  height: 36px;
+}
+
+.boite form {
+  display: contents;
+}

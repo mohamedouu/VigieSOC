@@ -1,0 +1,108 @@
+.app {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+}
+
+.app > aside {
+  width: 240px;
+  flex: none;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 8px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.app nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.app nav a:hover {
+  background: var(--bg-active);
+}
+
+.app nav a[aria-current="page"] {
+  background: var(--bg-active);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.app nav em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.moi {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.moi div {
+  min-width: 0;
+  flex: 1;
+}
+
+.moi b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moi small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.moi button {
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.moi button:hover {
+  background: var(--bg-active);
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  color: #3f3f46;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.app > main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 32px 48px;
+}

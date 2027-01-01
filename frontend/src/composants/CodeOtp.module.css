@@ -1,0 +1,11 @@
+.otp {
+  display: flex;
+  gap: 8px;
+}
+
+.otp input {
+  height: 44px;
+  text-align: center;
+  font: 500 20px var(--font-mono);
+  padding: 0;
+}

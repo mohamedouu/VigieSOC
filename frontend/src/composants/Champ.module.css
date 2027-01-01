@@ -1,0 +1,29 @@
+.champ {
+  display: block;
+}
+
+.champ label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.champ em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.champ small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 4px;
+}
+
+.champ small.erreur {
+  color: var(--danger);
+}

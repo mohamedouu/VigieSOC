@@ -1,0 +1,31 @@
+.bandeau {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+}
+
+.bandeau > div {
+  flex: 1;
+}
+
+.bandeau svg {
+  flex: none;
+}
+
+.erreur {
+  background: var(--danger-subtle);
+}
+
+.succes {
+  background: var(--success-subtle);
+}
+
+.avertissement {
+  background: var(--warning-subtle);
+}
+
+.info {
+  background: var(--accent-subtle);
+}
