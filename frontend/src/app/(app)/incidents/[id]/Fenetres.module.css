@@ -1,0 +1,86 @@
+.formulaire {
+  display: grid;
+  gap: 16px;
+}
+
+.deuxColonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.champ {
+  display: block;
+}
+
+.champ > span,
+.champ > label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.champ em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.champ small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 4px;
+}
+
+.champ small.erreur {
+  color: var(--danger);
+}
+
+.enLigne {
+  display: flex;
+  gap: 8px;
+}
+
+.choixAnalyste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.choixAnalyste > span:nth-of-type(2) {
+  flex: 1;
+}
+
+.choixAnalyste b,
+.choixAnalyste small {
+  display: block;
+}
+
+.choixAnalyste small {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.comparaison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.comparaison > div {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.comparaison p {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}

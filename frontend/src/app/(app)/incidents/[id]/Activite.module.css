@@ -1,0 +1,56 @@
+.chronologie {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.chronologie li {
+  display: flex;
+  gap: 10px;
+}
+
+.chronologie li > svg,
+.chronologie li > span {
+  margin-top: 2px;
+  flex: none;
+}
+
+.chronologie time {
+  font: 400 12px var(--font-mono);
+  color: var(--text-tertiary);
+  margin-left: 8px;
+}
+
+.commentaire {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.commentaire p {
+  margin-top: 2px;
+  max-width: 75ch;
+  white-space: pre-wrap;
+}
+
+.ancienneValeur {
+  margin-top: 4px;
+  max-width: 75ch;
+  white-space: pre-wrap;
+}
+
+.formulaire {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.formulaire > * {
+  width: 100%;
+}
+
+.formulaire button {
+  width: auto;
+}

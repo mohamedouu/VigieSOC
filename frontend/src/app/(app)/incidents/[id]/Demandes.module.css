@@ -1,0 +1,52 @@
+.liste {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.liste li {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.liste p {
+  max-width: 75ch;
+  white-space: pre-wrap;
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.entete > :last-child {
+  margin-left: auto;
+}
+
+.attente,
+.acceptee,
+.refusee {
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+}
+
+.attente {
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+
+.acceptee {
+  background: var(--success-subtle);
+  color: var(--success);
+}
+
+.refusee {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
